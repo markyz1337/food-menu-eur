@@ -2165,6 +2165,7 @@ function showProductMenus(prodId) {
 
 function goToMenuFromModal(recipeId) {
     closeProductMenusModal();
+    closeSheets();
     if (searchTerm) {
         const searchInput = document.getElementById('main-search');
         if (searchInput) searchInput.value = '';
@@ -2179,6 +2180,43 @@ function goToMenuFromModal(recipeId) {
         render();
     }
 }
+
+function goToReteteFromSelectie(recipeId) {
+    closeSavedMenusModal();
+    closeSheets();
+    if (searchTerm) {
+        const searchInput = document.getElementById('main-search');
+        if (searchInput) searchInput.value = '';
+        searchTerm = '';
+        const clearBtn = document.getElementById('clear-search');
+        if (clearBtn) clearBtn.classList.add('hidden');
+    }
+    lastEditedId = recipeId;
+    if (currentTab !== 'home') {
+        switchTab('home');
+    } else {
+        render();
+    }
+}
+
+function goToRecurentFromSelectie(recurentId) {
+    closeSavedMenusModal();
+    closeSheets();
+    if (searchTerm) {
+        const searchInput = document.getElementById('main-search');
+        if (searchInput) searchInput.value = '';
+        searchTerm = '';
+        const clearBtn = document.getElementById('clear-search');
+        if (clearBtn) clearBtn.classList.add('hidden');
+    }
+    lastEditedRecurentId = recurentId;
+    if (currentTab !== 'home') {
+        switchTab('home');
+    } else {
+        render();
+    }
+}
+
 
 function closeProductMenusModal() {
     document.getElementById('product-menus-modal').classList.remove('active');
@@ -2348,6 +2386,7 @@ async function db_loadSelectiiSalvate() {
         id: r.id,
         nume: r.nume,
         reteteSnapshot: r.retete_ids || [],
+        recurenteSnapshot: r.recurente_ids || [],
         numPersoane: r.num_persoane || 1,
         createdAt: r.created_at || Date.now()
     }));
@@ -2359,6 +2398,7 @@ async function db_upsertSelectieSalvata(sel) {
         id: sel.id,
         nume: sel.nume,
         retete_ids: sel.reteteSnapshot,
+        recurente_ids: sel.recurenteSnapshot || [],
         num_persoane: sel.numPersoane,
         created_at: sel.createdAt
     });
@@ -3139,11 +3179,21 @@ function computeSelectionStats(sel) {
         totalEUR += costUnitar * snap.portii;
         totalOre += snap.ore * snap.portii;
     });
+
+    const recSnapshot = sel.recurenteSnapshot || [];
+    let nrRecurenteValide = 0;
+    recSnapshot.forEach(snap => {
+        const item = recurente.find(x => String(x.id) === String(snap.id));
+        if (!item) return;
+        nrRecurenteValide++;
+        totalEUR += item.pretEur * snap.qty;
+    });
+
     const orePerZi = 12;
     const nrPers = sel.numPersoane || 1;
     const zileAutonomie = (totalOre / nrPers) / orePerZi;
     const costPeZi = totalOre > 0 ? (totalEUR / totalOre) * (orePerZi * nrPers) : 0;
-    const nrLipsa = snapshot.length - nrMeniuriValide;
+    const nrLipsa = (snapshot.length - nrMeniuriValide) + (recSnapshot.length - nrRecurenteValide);
     return { totalEUR, zileAutonomie, costPeZi, nrMeniuri: nrMeniuriValide, nrLipsa };
 }
 
@@ -3167,6 +3217,7 @@ function computeSelectionRecipesDetail(sel) {
         });
         const eficienta = costUnitar > 0 ? snap.ore / costUnitar : 0;
         return {
+            id: r.id,
             nume: r.nume,
             orePerPersoana: Math.round(snap.ore / nrPers),
             portii: snap.portii,
@@ -3176,6 +3227,24 @@ function computeSelectionRecipesDetail(sel) {
     }).filter(Boolean);
     return items.sort((a, b) => b.eficienta - a.eficienta);
 }
+
+function computeSelectionRecurenteDetail(sel) {
+    const recSnapshot = sel.recurenteSnapshot || [];
+    const items = recSnapshot.map(snap => {
+        const item = recurente.find(x => String(x.id) === String(snap.id));
+        if (!item) return null;
+        return {
+            id: item.id,
+            nume: item.nume,
+            qty: snap.qty,
+            pretEur: item.pretEur,
+            total: item.pretEur * snap.qty
+        };
+    }).filter(Boolean);
+    return items.sort((a, b) => b.total - a.total);
+}
+
+
 
 
 function toggleSelectieExpand(id) {
@@ -3191,8 +3260,10 @@ async function saveCurrentSelection() {
     const nrPers = parseInt(document.getElementById('num-persoane-input').value) || 1;
     pendingSelectionData = {
         reteteSnapshot: selectate.map(r => ({ id: r.id, ore: r.ore, portii: r.portii })),
+        recurenteSnapshot: recurente.filter(r => r.selectat).map(r => ({ id: r.id, qty: r.qty })),
         numPersoane: nrPers
     };
+
 
     nameModalMode = 'create';
     nameModalTargetId = null;
@@ -3248,9 +3319,11 @@ async function confirmSaveCurrentSelection() {
         id: 'sel' + Date.now(),
         nume: nume,
         reteteSnapshot: pendingSelectionData.reteteSnapshot,
+        recurenteSnapshot: pendingSelectionData.recurenteSnapshot,
         numPersoane: pendingSelectionData.numPersoane,
         createdAt: Date.now()
     };
+
 
     selectiiSalvate.unshift(newSel);
     await db_upsertSelectieSalvata(newSel);
@@ -3275,9 +3348,21 @@ async function applySelectieSalvata(id) {
             r.selectat = false;
         }
     });
+
+    const recSnapshot = sel.recurenteSnapshot || [];
+    recurente.forEach(r => {
+        const snap = recSnapshot.find(s => String(s.id) === String(r.id));
+        if (snap) {
+            r.selectat = true;
+            r.qty = snap.qty;
+        } else {
+            r.selectat = false;
+        }
+    });
+
     document.getElementById('num-persoane-input').value = sel.numPersoane;
     await db_saveNumPersoane(sel.numPersoane);
-    await Promise.all(retete.map(r => db_upsertReteta(r)));
+    await Promise.all([...retete.map(r => db_upsertReteta(r)), ...recurente.map(r => db_upsertRecurent(r))]);
     await resetConfirmari();
     closeSavedMenusModal();
     render();
@@ -3332,7 +3417,7 @@ function renderSavedMenusList() {
                 detailHTML = `<p class="text-center text-gray-600 py-4 font-black text-[9px] uppercase tracking-widest">Niciun meniu găsit</p>`;
             } else {
                 detailHTML = reteteOrdonate.map(item => `
-                    <div class="saved-menu-detail-row">
+                    <div class="saved-menu-detail-row" onclick="goToReteteFromSelectie(${item.id})" style="cursor:pointer;">
                         <div class="min-w-0 flex-grow">
                             <p class="saved-menu-detail-name truncate">${item.nume}</p>
                             <p class="saved-menu-detail-meta">${item.orePerPersoana}h · ${item.portii} mese</p>
@@ -3341,7 +3426,27 @@ function renderSavedMenusList() {
                     </div>`).join('');
 
             }
+
+            const recurenteOrdonate = computeSelectionRecurenteDetail(sel);
+            if (recurenteOrdonate.length > 0) {
+                detailHTML += `
+                    <div class="flex items-center gap-2 my-2">
+                        <div class="flex-1 h-px bg-amber-500/20"></div>
+                        <span class="text-[8px] font-black text-amber-400 uppercase tracking-widest whitespace-nowrap">🛒 Lunare (${recurenteOrdonate.length})</span>
+                        <div class="flex-1 h-px bg-amber-500/20"></div>
+                    </div>`;
+                detailHTML += recurenteOrdonate.map(item => `
+                    <div class="saved-menu-detail-row" onclick="goToRecurentFromSelectie('${item.id}')" style="cursor:pointer;border-left:2px solid rgba(245,158,11,0.3);">
+                        <div class="min-w-0 flex-grow">
+                            <p class="saved-menu-detail-name truncate">${item.nume}</p>
+                            <p class="saved-menu-detail-meta">${item.qty} buc × ${item.pretEur.toFixed(2)} EUR</p>
+                        </div>
+                        <p class="saved-menu-detail-price" style="color:#fbbf24;">${item.total.toFixed(2)} EUR</p>
+                    </div>`).join('');
+            }
+
         }
+
 
         container.innerHTML += `
             <div class="saved-menu-card">
