@@ -1567,7 +1567,7 @@ function refreshShoppingListUI() {
 function buildShoppingListContent() {
     const listContent = document.getElementById('shopping-list-content');
     const summaryCount = document.getElementById('shopping-summary-count');
-    listContent.innerHTML = '';
+
 
     let cumparaturi = {};
     let detaliiCalcul = {};
@@ -1660,6 +1660,7 @@ function buildShoppingListContent() {
         updateShoppingFab(0, 0);
         return;
     }
+
 
     function renderRegularCard(item) {
         const pReal = catalog.find(x => x.id === item.id);
@@ -1776,37 +1777,39 @@ function buildShoppingListContent() {
             </div>`;
     }
 
-    pendingRegular.forEach(item => { listContent.innerHTML += renderRegularCard(item); });
+    const shopHTML = [];
+
+    pendingRegular.forEach(item => { shopHTML.push(renderRegularCard(item)); });
 
     if (pendingRecurente.length > 0) {
-        listContent.innerHTML += `
+        shopHTML.push(`
             <div class="flex items-center gap-3 my-4">
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent"></div>
                 <span class="text-[9px] font-black text-purple-400 uppercase tracking-widest whitespace-nowrap">🛒 Cumpărături lunare (${pendingRecurente.length})</span>
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent"></div>
-            </div>`;
-        pendingRecurente.forEach(item => { listContent.innerHTML += renderRecurentCard(item); });
+            </div>`);
+        pendingRecurente.forEach(item => { shopHTML.push(renderRecurentCard(item)); });
     }
 
     const confirmedAllCount = confirmedRegular.length + confirmedRecurente.length;
     if (confirmedAllCount > 0) {
-        listContent.innerHTML += `
+        shopHTML.push(`
             <div class="flex items-center gap-3 my-4">
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent"></div>
                 <span class="text-[9px] font-black text-emerald-400 uppercase tracking-widest whitespace-nowrap">✅ Deja în coș (${confirmedAllCount})</span>
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent"></div>
-            </div>`;
-        confirmedRegular.forEach(item => { listContent.innerHTML += renderRegularCard(item); });
-        confirmedRecurente.forEach(item => { listContent.innerHTML += renderRecurentCard(item); });
+            </div>`);
+        confirmedRegular.forEach(item => { shopHTML.push(renderRegularCard(item)); });
+        confirmedRecurente.forEach(item => { shopHTML.push(renderRecurentCard(item)); });
     }
 
     if (fridgeDeductActive && coveredItems.length > 0) {
-        listContent.innerHTML += `
+        shopHTML.push(`
             <div class="flex items-center gap-3 my-4">
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent"></div>
                 <span class="text-[9px] font-black text-emerald-400 uppercase tracking-widest whitespace-nowrap">❄️ Acoperite din frigider (${coveredItems.length})</span>
                 <div class="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent"></div>
-            </div>`;
+            </div>`);
 
         coveredItems.forEach(item => {
             const pReal = catalog.find(x => x.id === item.id);
@@ -1814,8 +1817,9 @@ function buildShoppingListContent() {
             const su = smartUnit(item.totalQtyNecesara, item.unitDisplay);
             const suFridge = smartUnit(item.qtyInFridge, item.unitDisplay);
 
-            listContent.innerHTML += `
+            shopHTML.push(`
                 <div class="glass-card p-4 shopping-card-covered" style="transition: all 0.3s ease;">
+
                     <div class="flex justify-between items-center gap-3">
                         <div class="min-w-0 flex-grow">
                             <div class="flex items-center gap-2 mb-1">
@@ -1838,13 +1842,15 @@ function buildShoppingListContent() {
                             <p class="text-[9px] font-bold text-gray-600 line-through leading-none mt-0.5">${(pReal.pretEur * item.totalQtyNecesara).toFixed(2)} EUR</p>
                         </div>
                     </div>
-                </div>`;
+                </div>`);
         });
     }
 
+    listContent.innerHTML = shopHTML.join('');
     updateShoppingFab(totalItems, confirmedCount);
     requestAnimationFrame(() => applyMarquees());
 }
+
 
 
 
@@ -2116,10 +2122,10 @@ function showProductMenus(prodId) {
                 <p class="text-[11px] font-black text-gray-500 uppercase tracking-widest">Produsul nu apare în niciun meniu</p>
             </div>`;
     } else {
-        listEl.innerHTML = `
+        const modalHTML = [`
             <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-3">
                 Apare în ${meniuriCuProdus.length} ${meniuriCuProdus.length === 1 ? 'meniu' : 'meniuri'}
-            </p>`;
+            </p>`];
 
         meniuriCuProdus.forEach(r => {
             const ing = r.ingrediente.find(i => i.idProd === prodId);
@@ -2127,7 +2133,7 @@ function showProductMenus(prodId) {
             const isSelected = r.selectat;
             const costIng = prod.pretEur * (ing ? ing.qty : 0);
 
-            listEl.innerHTML += `
+            modalHTML.push(`
                 <div class="modal-menu-row ${isSelected ? 'selected-menu' : ''}" onclick="goToMenuFromModal(${r.id})" style="cursor:pointer;">
                     <div class="flex items-center gap-3 min-w-0 flex-grow">
                         <div class="w-2 h-2 rounded-full flex-shrink-0 ${isSelected ? 'bg-purple-400' : 'bg-gray-600'}"></div>
@@ -2143,7 +2149,7 @@ function showProductMenus(prodId) {
                         <p class="text-sm font-black ${isSelected ? 'text-purple-300' : 'text-gray-400'}">${su.val} <span class="text-[9px] font-bold text-gray-500 uppercase">${su.unit}</span></p>
                         <p class="text-[9px] font-bold text-gray-600">${costIng.toFixed(2)} EUR</p>
                     </div>
-                </div>`;
+                </div>`);
         });
 
         // Total utilizat în meniurile selectate
@@ -2156,19 +2162,22 @@ function showProductMenus(prodId) {
             const suTotal = smartUnit(totalQty, prod.unit);
             const totalCost = prod.pretEur * totalQty;
 
-            listEl.innerHTML += `
+            modalHTML.push(`
                 <div class="mt-3 p-3 bg-purple-500/8 border border-purple-500/20 rounded-xl flex justify-between items-center">
                     <div>
                         <p class="text-[8px] font-black text-purple-400 uppercase tracking-widest">Total în plan activ</p>
                         <p class="text-xs font-black text-white">${suTotal.val} ${suTotal.unit}</p>
                     </div>
                     <p class="text-base font-black text-purple-300">${totalCost.toFixed(2)} <span class="text-[9px] font-bold text-purple-500">EUR</span></p>
-                </div>`;
+                </div>`);
         }
+
+        listEl.innerHTML = modalHTML.join('');
     }
 
     modal.classList.add('active');
 }
+
 
 function goToMenuFromModal(recipeId) {
     closeProductMenusModal();
@@ -2244,7 +2253,6 @@ function showShoppingProductMenus(prodId) {
 
     nameEl.textContent = prod.nume;
     priceEl.textContent = `${prod.pretEur.toFixed(2)} EUR / ${prod.unit}`;
-    listEl.innerHTML = '';
 
     const meniuriCuProdus = retete.filter(r =>
         r.selectat && r.ingrediente.some(ing => ing.idProd === prodId)
@@ -2260,10 +2268,10 @@ function showShoppingProductMenus(prodId) {
         return;
     }
 
-    listEl.innerHTML += `
+    const modalHTML = [`
         <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-3">
             Folosit în ${meniuriCuProdus.length} ${meniuriCuProdus.length === 1 ? 'meniu' : 'meniuri'} din plan
-        </p>`;
+        </p>`];
 
     let totalQty = 0;
 
@@ -2275,7 +2283,7 @@ function showShoppingProductMenus(prodId) {
         const suUnitar = smartUnit(ing.qty, prod.unit);
         const costTotal = prod.pretEur * qtyTotala;
 
-        listEl.innerHTML += `
+        modalHTML.push(`
             <div class="modal-menu-row selected-menu" onclick="goToMenuFromModal(${r.id})" style="cursor:pointer;">
                 <div class="flex items-center gap-3 min-w-0 flex-grow">
                     <div class="w-2 h-2 rounded-full flex-shrink-0 bg-purple-400"></div>
@@ -2290,20 +2298,20 @@ function showShoppingProductMenus(prodId) {
                     <p class="text-sm font-black text-purple-300">${suTot.val} <span class="text-[9px] font-bold text-gray-500 uppercase">${suTot.unit}</span></p>
                     <p class="text-[9px] font-bold text-gray-600">${costTotal.toFixed(2)} EUR</p>
                 </div>
-            </div>`;
+            </div>`);
     });
 
     const suTotalNecesar = smartUnit(totalQty, prod.unit);
     const totalCostNecesar = prod.pretEur * totalQty;
 
-    listEl.innerHTML += `
+    modalHTML.push(`
         <div class="mt-3 p-3 bg-purple-500/8 border border-purple-500/20 rounded-xl flex justify-between items-center">
             <div>
                 <p class="text-[8px] font-black text-purple-400 uppercase tracking-widest">Total necesar</p>
                 <p class="text-xs font-black text-white">${suTotalNecesar.val} ${suTotalNecesar.unit}</p>
             </div>
             <p class="text-base font-black text-purple-300">${totalCostNecesar.toFixed(2)} <span class="text-[9px] font-bold text-purple-500">EUR</span></p>
-        </div>`;
+        </div>`);
 
     if (fridgeDeductActive) {
         const fridgeItem = frigider.find(f => f.id === prodId);
@@ -2316,7 +2324,7 @@ function showShoppingProductMenus(prodId) {
             const costDeAdaugat = prod.pretEur * qtyDeAdaugat;
             const costAcoperit = prod.pretEur * Math.min(qtyInFridge, totalQty);
 
-            listEl.innerHTML += `
+            modalHTML.push(`
                 <div class="mt-2 p-3 bg-cyan-500/8 border border-cyan-500/20 rounded-xl">
                     <div class="flex justify-between items-center mb-2">
                         <div>
@@ -2344,13 +2352,14 @@ function showShoppingProductMenus(prodId) {
                             <p class="text-base font-black text-emerald-300">${costDeAdaugat.toFixed(2)} EUR</p>
                         </div>
                     </div>`}
-                </div>`;
+                </div>`);
         }
     }
 
-
+    listEl.innerHTML = modalHTML.join('');
     modal.classList.add('active');
 }
+
 
 
 
@@ -2433,7 +2442,7 @@ function openFridgePicker() {
 function renderFridgePickerOptions() {
     const container = document.getElementById('fridge-product-options');
     const searchVal = normalizeText(document.getElementById('fridge-picker-search').value);
-    container.innerHTML = '';
+    const pickerHTML = [];
     catalog
         .filter(p => normalizeText(p.nume).includes(searchVal) && !frigider.find(f => f.id === p.id))
         .sort((a, b) => a.nume.localeCompare(b.nume))
@@ -2444,7 +2453,7 @@ function renderFridgePickerOptions() {
             const safeId = prod.id.replace(/[^a-zA-Z0-9_-]/g, '_');
             const unitEsc = prod.unit.replace(/'/g, "\\'");
             const suUnitEsc = su.unit.replace(/'/g, "\\'");
-            container.innerHTML += `
+            pickerHTML.push(`
                 <div onclick="toggleFridgePickerSelection('${prod.id}')" class="w-full p-4 mx-0 glass-card mb-2 mx-4 flex justify-between items-center active:scale-[0.98] transition-transform cursor-pointer ${isSelected ? 'fridge-picker-row-selected' : ''}" style="margin: 0 0 8px 0; border-radius: 18px;">
                     <div class="flex items-center gap-3 min-w-0 flex-grow">
                         <div class="fridge-picker-checkbox ${isSelected ? 'checked' : ''}">
@@ -2466,10 +2475,12 @@ function renderFridgePickerOptions() {
                                class="fridge-picker-qty-input">
                         <span class="fridge-picker-qty-unit">${su.unit}</span>
                     </div>` : ''}
-                </div>`;
+                </div>`);
         });
+    container.innerHTML = pickerHTML.join('');
     updateFridgePickerImportBtn();
 }
+
 
 function toggleFridgePickerSelection(prodId) {
     if (fridgePickerSelections.hasOwnProperty(prodId)) {
@@ -2527,9 +2538,9 @@ async function deleteFridgeItem(prodId) {
 function renderFridge() {
     const list = document.getElementById('fridge-products-list');
     if (!list) return;
-    list.innerHTML = '';
 
     if (frigider.length === 0) {
+
         list.innerHTML = `<p class="text-center text-gray-600 py-8 font-black text-[10px] uppercase tracking-widest">Frigidul e gol 🧊</p>`;
         renderFridgeResults();
         return;
@@ -2555,11 +2566,13 @@ function renderFridge() {
     const displayed = showAll ? filtered : filtered.slice(0, FRIDGE_PREVIEW_COUNT);
     const hidden = total - displayed.length;
 
+    const fridgeHTML = [];
     displayed.forEach(item => {
         const prod = catalog.find(p => p.id === item.id);
         if (!prod) return;
         const safeId = prod.id.replace(/[^a-zA-Z0-9_-]/g, '_');
         const numeEscJS = prod.nume.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
 
         const wasModified = item.modifiedAt && item.modifiedAt !== item.addedAt;
         const dateTs = wasModified ? item.modifiedAt : item.addedAt;
@@ -2567,8 +2580,9 @@ function renderFridge() {
         const datePrefix = wasModified ? '✎' : '＋';
         const dateCls = wasModified ? 'date-badge modified' : 'date-badge';
 
-        list.innerHTML += `
+        fridgeHTML.push(`
             <div class="fridge-product-row">
+
                 <div class="flex-grow min-w-0 cursor-pointer active:opacity-70 transition-opacity" onclick="openAuchanForProduct('${prod.id}')">
 
                     <div class="marquee-wrap">
@@ -2596,7 +2610,7 @@ function renderFridge() {
                     <span class="text-[10px] font-black text-emerald-400">${smartUnit(item.qty, prod.unit).unit}</span>
                 </div>
                   <button onclick="deleteFridgeItem('${prod.id}')" class="w-7 h-7 flex-shrink-0 flex items-center justify-center bg-red-500/10 text-red-400 rounded-full border border-red-500/15 active:scale-90 transition-all text-xs">✕</button>
-            </div>`;
+            </div>`);
     });
 
 
@@ -2606,18 +2620,20 @@ function renderFridge() {
             const btnLabel = fridgeStockExpanded
                 ? `Restrânge`
                 : `Vezi toate - ${hidden} mai multe`;
-            list.innerHTML += `
+            fridgeHTML.push(`
                 <button onclick="toggleFridgeExpand()" class="fridge-expand-btn ${expandedCls}">
                     <span>${btnLabel}</span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
-                </button>`;
+                </button>`);
         }
     }
 
+    list.innerHTML = fridgeHTML.join('');
     renderFridgeResults();
 }
+
 
 function toggleFridgeExpand() {
     if (fridgeStockExpanded) {
@@ -2726,7 +2742,6 @@ function computeFridgeResults() {
 function renderFridgeResults() {
     const container = document.getElementById('fridge-results');
     if (!container) return;
-    container.innerHTML = '';
 
     if (frigider.length === 0) {
         container.innerHTML = `<p class="text-center text-gray-600 py-4 font-black text-[10px] uppercase tracking-widest">Adaugă produse pentru a vedea meniurile posibile</p>`;
@@ -2734,11 +2749,13 @@ function renderFridgeResults() {
     }
 
     const { available, unavailable } = computeFridgeResults();
+    const resultsHTML = [];
 
     if (available.length > 0) {
-        container.innerHTML += `<p class="fridge-section-title text-emerald-400">✅ Disponibile (${available.length})</p>`;
+        resultsHTML.push(`<p class="fridge-section-title text-emerald-400">✅ Disponibile (${available.length})</p>`);
 
         available.forEach((res, idx) => {
+
             const r = res.reteta;
             const maxOre = Math.max(...available.map(x => x.orePer1), 1);
             const barW = Math.min(100, Math.round((res.orePer1 / maxOre) * 100));
@@ -2767,8 +2784,9 @@ ${(su => su.val)(smartUnit(ing.available, ing.unit))} ${(su => su.unit)(smartUni
                 </div>`;
             }).join('');
 
-            container.innerHTML += `
+            resultsHTML.push(`
                 <div class="glass-card no-glow fridge-card-available p-4 mb-3">
+
                     <div class="flex items-start justify-between gap-2 mb-2">
                         <div class="flex-grow min-w-0">
                             <div class="flex items-center gap-2 mb-1">
@@ -2806,15 +2824,16 @@ ${(su => su.val)(smartUnit(ing.available, ing.unit))} ${(su => su.unit)(smartUni
                         <p class="text-[8px] font-black text-emerald-400 uppercase tracking-widest mb-2">Ingrediente (1 porție)</p>
                         ${ingredienteHTML}
                     </div>
-                </div>`;
+                </div>`);
         });
     }
 
     if (unavailable.length > 0) {
-        container.innerHTML += `<div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-4"></div>`;
-        container.innerHTML += `<p class="fridge-section-title text-red-400">⚠️ Ingrediente insuficiente (${unavailable.length})</p>`;
+        resultsHTML.push(`<div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-4"></div>`);
+        resultsHTML.push(`<p class="fridge-section-title text-red-400">⚠️ Ingrediente insuficiente (${unavailable.length})</p>`);
 
         unavailable.forEach((res, idx) => {
+
             const r = res.reteta;
             const maxLipsa = Math.max(...unavailable.map(x => x.EURLipsaPerOra === Infinity ? 0 : x.EURLipsaPerOra), 0.001);
             const barW = res.EURLipsaPerOra === Infinity ? 5 : Math.min(100, Math.round((1 - res.EURLipsaPerOra / (maxLipsa * 1.2)) * 100 + 5));
@@ -2843,8 +2862,9 @@ ${(su => su.val)(smartUnit(ing.available, ing.unit))} ${(su => su.unit)(smartUni
                 </div>`;
             }).join('');
 
-            container.innerHTML += `
+            resultsHTML.push(`
                 <div class="glass-card no-glow fridge-card-unavailable p-4 mb-3">
+
                     <div class="flex items-start justify-between gap-2 mb-2">
                         <div class="flex-grow min-w-0">
                             <div class="flex items-center gap-2 mb-1">
@@ -2890,16 +2910,18 @@ ${(su => su.val)(smartUnit(ing.available, ing.unit))} ${(su => su.unit)(smartUni
                         <p class="text-[8px] font-black text-red-400 uppercase tracking-widest mb-2">Ingrediente necesare (1 porție):</p>
                         ${ingredienteHTML}
                     </div>
-                </div>`;
+                </div>`);
         });
     }
 
     if (available.length === 0 && unavailable.length === 0) {
-        container.innerHTML += `<p class="text-center text-gray-600 py-4 font-black text-[10px] uppercase tracking-widest">Niciun meniu configurat</p>`;
+        resultsHTML.push(`<p class="text-center text-gray-600 py-4 font-black text-[10px] uppercase tracking-widest">Niciun meniu configurat</p>`);
     }
 
+    container.innerHTML = resultsHTML.join('');
     requestAnimationFrame(() => applyMarquees());
 }
+
 
 
 // ============================================================
@@ -3111,29 +3133,30 @@ function openShoppingList() {
 
 function openMenusManager() {
     const container = document.getElementById('menus-manager-content');
-    container.innerHTML = '';
     const nrPers = parseInt(document.getElementById('num-persoane-input').value) || 1;
     const meniuriActive = retete.filter(r => r.selectat).sort((a, b) => b.eficienta - a.eficienta);
 
     if (meniuriActive.length === 0) {
         container.innerHTML = `<p class="text-center text-gray-500 py-10 font-black text-xs uppercase tracking-widest">Niciun meniu selectat în plan</p>`;
     } else {
+        const managerHTML = [];
         meniuriActive.forEach((r) => {
-            let ingredienteHTML = '';
+            const ingredienteRows = [];
             r.ingrediente.forEach(ing => {
                 const p = catalog.find(x => x.id === ing.idProd);
                 if (p) {
                     const numeEsc = p.nume.replace(/'/g, "\\'");
-                    ingredienteHTML += `
+                    ingredienteRows.push(`
                     <div class="flex justify-between items-end border-b border-white/5 pb-2">
                         <span onclick="openAuchanForProduct('${p.id}')" class="text-base text-gray-300 font-bold tracking-tight cursor-pointer active:opacity-70 transition-opacity">${p.nume}</span>
 
                         <span class="text-base text-white font-black">${+ing.qty.toFixed(3)} <small class="text-[10px] text-purple-400 uppercase">${p.unit}</small></span>
-                    </div>`;
+                    </div>`);
                 }
             });
+            const ingredienteHTML = ingredienteRows.join('');
 
-            container.innerHTML += `
+            managerHTML.push(`
                 <div class="glass-card p-6 border-l-[6px] border-purple-500 bg-white/5 mb-6">
                     <div class="mb-4">
                         <h4 class="font-extrabold text-white text-xl tracking-tighter leading-tight uppercase">${r.nume}</h4>
@@ -3152,11 +3175,13 @@ function openMenusManager() {
                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-[3px] mb-3">Ingrediente</p>
                         ${ingredienteHTML}
                     </div>
-                </div>`;
+                </div>`);
         });
+        container.innerHTML = managerHTML.join('');
     }
     document.getElementById('menus-manager-sheet').classList.add('active');
 }
+
 
 // ============================================================
 // SAVED MENUS (SELECȚII SALVATE)
@@ -3405,14 +3430,15 @@ async function executeDeleteSelectieSalvata() {
 function renderSavedMenusList() {
     const container = document.getElementById('saved-menus-list');
     if (!container) return;
-    container.innerHTML = '';
 
     if (selectiiSalvate.length === 0) {
         container.innerHTML = `<p class="text-center text-gray-500 py-10 font-black text-xs uppercase tracking-widest">Nicio selecție salvată</p>`;
         return;
     }
 
+    const savedHTML = [];
     selectiiSalvate.slice().sort((a,b) => b.createdAt - a.createdAt).forEach(sel => {
+
         const stats = computeSelectionStats(sel);
         const isExpanded = expandedSelectii.has(sel.id);
         const nrPers = sel.numPersoane || 1;
@@ -3455,8 +3481,9 @@ function renderSavedMenusList() {
         }
 
 
-        container.innerHTML += `
+        savedHTML.push(`
             <div class="saved-menu-card">
+
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <p class="saved-menu-name truncate">${sel.nume}</p>
                     <button class="saved-menu-rename-btn locked-only" onclick="renameSelectieSalvata('${sel.id}')">
@@ -3497,9 +3524,11 @@ function renderSavedMenusList() {
                     <div class="saved-menu-btn-apply" onclick="applySelectieSalvata('${sel.id}')">Aplică selecția</div>
                     <div class="saved-menu-btn-delete locked-only" onclick="deleteSelectieSalvata('${sel.id}')">✕</div>
                 </div>
-            </div>`;
+            </div>`);
     });
+    container.innerHTML = savedHTML.join('');
 }
+
 
 // ============================================================
 // UTILITĂȚI
@@ -3512,13 +3541,18 @@ function normalizeText(text) {
         .replace(/ț/g, "t").replace(/ș/g, "s").replace(/ă/g, "a").replace(/â/g, "a").replace(/î/g, "i");
 }
 
+let searchDebounceTimer = null;
 function updateSearch(val) {
-    searchTerm = normalizeText(val);
     const clearBtn = document.getElementById('clear-search');
     if (val.length > 0) clearBtn.classList.remove('hidden');
     else clearBtn.classList.add('hidden');
-    render();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+        searchTerm = normalizeText(val);
+        render();
+    }, 180);
 }
+
 
 function clearSearch() {
     const input = document.getElementById('main-search');
@@ -3733,8 +3767,8 @@ async function exportAllTablesCSV() {
 function render() {
     const list = document.getElementById('recipes-list');
     if (!list) return;
-    list.innerHTML = '';
     let tEUR = 0, tOre = 0;
+
 
     const nrPers = parseInt(document.getElementById('num-persoane-input').value) || 1;
 
@@ -3768,12 +3802,14 @@ function render() {
     }
 
 
+    const recipesHTML = [];
     reteteFiltrate.forEach((reteta) => {
         const rIdx = retete.findIndex(r => r.id === reteta.id);
         const textLockCls = isUnlocked ? '' : 'pointer-events-none';
 
-        list.innerHTML += `
+        recipesHTML.push(`
             <div id="recipe-${reteta.id}"
+
                  onclick="handleCardClick(event, ${rIdx})"
                  class="glass-card p-5 relative transition-all duration-300 ${reteta.selectat ? '' : 'inactive'}">
 
@@ -3889,8 +3925,10 @@ function render() {
                 </div>
 
                 ${isUnlocked ? `<button onclick="confirmDeleteRecipe(${rIdx})" class="absolute -top-2 -right-2 w-7 h-7 bg-red-500/20 text-red-500 border border-red-500/30 rounded-full flex items-center justify-center font-bold shadow-lg">✕</button>` : ''}
-            </div>`;
+            </div>`);
     });
+    list.innerHTML = recipesHTML.join('');
+
 
     const orePerZi = 12;
     const tOreAutonomie = tOre / nrPers;
@@ -3979,9 +4017,9 @@ function fmtEUR(val) {
 function renderRecurente() {
     const list = document.getElementById('recurente-list');
     if (!list) return;
-    list.innerHTML = '';
 
     const totalEl = document.getElementById('recurente-total-eur');
+
     if (totalEl) {
         const totalLunar = recurente.filter(r => r.selectat).reduce((s, r) => s + r.pretEur * r.qty, 0);
         totalEl.textContent = recurente.some(r => r.selectat) ? `${fmtEUR(totalLunar)} EUR` : '';
@@ -4001,14 +4039,16 @@ function renderRecurente() {
         return;
     }
 
+    const recListHTML = [];
     recurenteFiltrate.forEach((item) => {
         const rIdx = recurente.findIndex(x => x.id === item.id);
 
         const total = item.pretEur * item.qty;
         const cardStateClass = item.selectat ? 'recurent-card-active' : 'recurent-card-inactive';
 
-        list.innerHTML += `
+        recListHTML.push(`
             <div id="recurent-${item.id}"
+
                  onclick="handleRecurentCardClick(event, ${rIdx})"
                  class="glass-card no-glow p-4 relative transition-all duration-300 ${cardStateClass}">
                 <div class="flex items-center gap-3">
@@ -4091,9 +4131,11 @@ function renderRecurente() {
                     </button>
                     <button onclick="confirmDeleteRecurent(${rIdx})" class="w-9 h-9 flex-shrink-0 flex items-center justify-center bg-red-500/10 text-red-500 border border-red-500/20 rounded-full active:scale-90 transition-all">✕</button>
                 </div>` : ''}
-            </div>`;
+            </div>`);
 
     });
+    list.innerHTML = recListHTML.join('');
+
 
     if (lastEditedRecurentId) {
         const idToScroll = lastEditedRecurentId;
@@ -4156,8 +4198,8 @@ function renderCatalog() {
     const cat = document.getElementById('catalog-list');
     if (!cat) return;
     const catSearch = normalizeText(document.getElementById('catalog-search')?.value || "");
-    cat.innerHTML = '';
     const textLockCls = isUnlocked ? '' : 'pointer-events-none';
+
 
     // Construim setul de ID-uri folosite în ORICE meniu (nu doar cele selectate)
     const usedInAnyMenu = new Set();
@@ -4316,42 +4358,47 @@ function renderCatalog() {
 
     }
 
+    const catHTML = [];
+
     // Render produs nou (fixat, primul)
     if (pinnedNewProduct) {
         const cIdxPinned = catalog.findIndex(x => x.id === pinnedNewProduct.id);
-        cat.innerHTML += buildCatalogCard(pinnedNewProduct, cIdxPinned, false);
+        catHTML.push(buildCatalogCard(pinnedNewProduct, cIdxPinned, false));
     }
 
     // Render produse folosite
     produseFolosite.forEach(prod => {
         const cIdx = catalog.findIndex(x => x.id === prod.id);
-        cat.innerHTML += buildCatalogCard(prod, cIdx, false);
+        catHTML.push(buildCatalogCard(prod, cIdx, false));
     });
 
 
     // Render secțiune produse nefolosite
     if (produseNefolosite.length > 0) {
-        cat.innerHTML += `
+        catHTML.push(`
             <div class="unused-section-header">
                 <div class="unused-section-line"></div>
                 <span class="unused-section-title">🚫 Nefolosite în meniuri (${produseNefolosite.length})</span>
                 <div class="unused-section-line" style="background: linear-gradient(to left, rgba(239,68,68,0.3), transparent);"></div>
             </div>
-            <p class="text-[9px] font-bold text-gray-600 uppercase tracking-widest mb-3 px-1">Aceste produse nu apar în niciun meniu</p>`;
+            <p class="text-[9px] font-bold text-gray-600 uppercase tracking-widest mb-3 px-1">Aceste produse nu apar în niciun meniu</p>`);
 
         produseNefolosite.forEach(prod => {
             const cIdx = catalog.findIndex(x => x.id === prod.id);
-            cat.innerHTML += buildCatalogCard(prod, cIdx, true);
+            catHTML.push(buildCatalogCard(prod, cIdx, true));
         });
     } else if (sortedCatalog.length > 0 && !catSearch) {
         // Dacă nu există produse nefolosite, arătăm un mesaj pozitiv (doar fără search activ)
-        cat.innerHTML += `
+        catHTML.push(`
             <div class="unused-section-header">
                 <div class="unused-section-line" style="background: linear-gradient(to right, rgba(16,185,129,0.3), transparent);"></div>
                 <span class="text-[9px] font-black text-emerald-500 uppercase tracking-widest whitespace-nowrap">✅ Toate produsele sunt folosite</span>
                 <div class="unused-section-line" style="background: linear-gradient(to left, rgba(16,185,129,0.3), transparent);"></div>
-            </div>`;
+            </div>`);
     }
+
+    cat.innerHTML = catHTML.join('');
+
 
     if (lastEditedCatalogId) {
         const idToScroll = lastEditedCatalogId;
@@ -4512,12 +4559,12 @@ function openProductPicker(rIdx, iIdx) {
 function renderPickerOptions() {
     const container = document.getElementById('product-options');
     const searchVal = normalizeText(document.getElementById('picker-search').value);
-    container.innerHTML = '';
+    const pickerHTML = [];
     catalog
         .filter(p => normalizeText(p.nume).includes(searchVal))
         .sort((a, b) => a.pretEur - b.pretEur)
         .forEach(prod => {
-            container.innerHTML += `
+            pickerHTML.push(`
                 <div onclick="selectProduct('${prod.id}')" class="w-full p-4 glass-card mb-2 flex justify-between items-center active:scale-[0.98] transition-transform cursor-pointer">
                     <div>
                         <span class="block font-bold text-white text-base">${prod.nume}</span>
@@ -4526,9 +4573,11 @@ function renderPickerOptions() {
                     <div class="text-right">
                         <span class="text-sm font-black text-purple-400">${prod.pretEur.toFixed(2)} EUR</span>
                     </div>
-                </div>`;
+                </div>`);
         });
+    container.innerHTML = pickerHTML.join('');
 }
+
 
 async function selectProduct(id) {
     retete[activeCtx.rIdx].ingrediente[activeCtx.iIdx].idProd = id;
