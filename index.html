@@ -1152,17 +1152,18 @@
 
 
 
-         <div id="recipes-list" class="space-y-6"></div>
         <button onclick="addRecipe()" class="locked-only-block w-full py-5 glass-card border-dashed border-2 border-white/10 text-gray-400 font-black text-xs tracking-widest uppercase">+ Adaugă Meniu Nou</button>
+         <div id="recipes-list" class="space-y-6"></div>
+
 
 <div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-2"></div>
         <div id="recurente-section-anchor" class="flex items-center justify-between px-1" style="scroll-margin-top: 100px;">
             <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">🛒 Cumpărături lunare</h3>
             <span id="recurente-total-eur" class="text-xs font-black text-amber-400"></span>
         </div>
+        <button onclick="addRecurent()" class="locked-only-block w-full py-5 glass-card border-dashed border-2 border-white/10 text-gray-400 font-black text-xs tracking-widest uppercase">+ Adaugă Produs Lunar</button>
         <div id="recurente-list" class="space-y-4"></div>
 
-        <button onclick="addRecurent()" class="locked-only-block w-full py-5 glass-card border-dashed border-2 border-white/10 text-gray-400 font-black text-xs tracking-widest uppercase">+ Adaugă Produs Lunar</button>
     </div>
 
     <div id="page-catalog" class="hidden space-y-4">
@@ -1870,6 +1871,10 @@ let lastEditedId = null;
 let lastEditedCatalogId = null;
 let recurente = [];
 let lastEditedRecurentId = null;
+let newRecipeId = null;
+let newCatalogId = null;
+
+
 
 
 // ============================================================
@@ -1961,7 +1966,9 @@ async function confirmInlineInput(rIdx, type, iIdx, inputEl) {
     }
 
     lastEditedId = retete[rIdx].id;
+    if (newRecipeId === retete[rIdx].id) newRecipeId = null;
     if (changed) await resetConfirmari();
+
     render();
     if (USE_SUPABASE) db_upsertReteta(retete[rIdx]).catch(err => console.error("Eroare salvare:", err));
 }
@@ -3752,6 +3759,15 @@ function render() {
         })
         .sort((a, b) => b.eficienta - a.eficienta);
 
+    if (newRecipeId !== null) {
+        const pinnedIdx = reteteFiltrate.findIndex(r => r.id === newRecipeId);
+        if (pinnedIdx > -1) {
+            const [pinned] = reteteFiltrate.splice(pinnedIdx, 1);
+            reteteFiltrate.unshift(pinned);
+        }
+    }
+
+
     reteteFiltrate.forEach((reteta) => {
         const rIdx = retete.findIndex(r => r.id === reteta.id);
         const textLockCls = isUnlocked ? '' : 'pointer-events-none';
@@ -4118,18 +4134,22 @@ async function confirmRecurentQtyInput(rIdx, inputEl) {
 
 async function addRecurent() {
     const newItem = { id: 'rec' + Date.now(), nume: 'Produs Nou', pretEur: 0, unit: 'buc', qty: 1, selectat: true, addedAt: Date.now(), modifiedAt: null, searchQuery: '' };
-    recurente.push(newItem);
+    recurente.unshift(newItem);
     await db_upsertRecurent(newItem);
     render();
 }
 
 
+
 async function confirmDeleteRecurent(idx) {
     const item = recurente[idx];
+    if (!confirm(`Ștergi "${item.nume}" din cumpărăturile lunare?`)) return;
+    if (!confirm(`A DOUA CONFIRMARE: Ești sigur că vrei să ștergi definitiv "${item.nume}"?`)) return;
     await db_deleteRecurent(item.id);
     recurente.splice(idx, 1);
     render();
 }
+
 
 
 function renderCatalog() {
@@ -4151,10 +4171,19 @@ function renderCatalog() {
         .filter(p => normalizeText(p.nume).includes(catSearch))
         .sort((a, b) => a.pretEur - b.pretEur);
 
+    let pinnedNewProduct = null;
+    if (newCatalogId !== null) {
+        const pinnedIdxCat = sortedCatalog.findIndex(p => p.id === newCatalogId);
+        if (pinnedIdxCat > -1) {
+            pinnedNewProduct = sortedCatalog.splice(pinnedIdxCat, 1)[0];
+        }
+    }
+
     // --- Produse folosite în meniuri ---
     const produseFolosite = sortedCatalog.filter(p => usedInAnyMenu.has(p.id));
     // --- Produse nefolosite ---
     const produseNefolosite = sortedCatalog.filter(p => !usedInAnyMenu.has(p.id));
+
 
     function buildCatalogCard(prod, cIdx, isUnused) {
         const numeEscJS = prod.nume.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -4287,11 +4316,18 @@ function renderCatalog() {
 
     }
 
+    // Render produs nou (fixat, primul)
+    if (pinnedNewProduct) {
+        const cIdxPinned = catalog.findIndex(x => x.id === pinnedNewProduct.id);
+        cat.innerHTML += buildCatalogCard(pinnedNewProduct, cIdxPinned, false);
+    }
+
     // Render produse folosite
     produseFolosite.forEach(prod => {
         const cIdx = catalog.findIndex(x => x.id === prod.id);
         cat.innerHTML += buildCatalogCard(prod, cIdx, false);
     });
+
 
     // Render secțiune produse nefolosite
     if (produseNefolosite.length > 0) {
@@ -4362,20 +4398,27 @@ async function updateCatalogField(cIdx, field, value) {
     render();
 }
 
+
+
 async function updateCatalogFieldAndScroll(prodId, cIdx, field, value) {
     catalog[cIdx][field] = value;
     catalog[cIdx].modifiedAt = Date.now();
     lastEditedCatalogId = prodId;
+    if (newCatalogId === prodId) newCatalogId = null;
     await db_upsertCatalogItem(catalog[cIdx]);
     render();
 }
 
+
+
 async function addNewProductToCatalog() {
     const newProd = { id: 'c' + Date.now(), nume: 'Produs Nou', pretEur: 0, unit: 'Kg', addedAt: Date.now(), modifiedAt: null, searchQuery: '' };
     catalog.unshift(newProd);
+    newCatalogId = newProd.id;
     await db_upsertCatalogItem(newProd);
     render();
 }
+
 
 
 async function confirmDeleteCatalogItem(idx) {
@@ -4411,6 +4454,8 @@ async function updateRetetaField(rIdx, field, value) {
     render();
 }
 
+
+
 async function addIngredient(rIdx) {
     retete[rIdx].ingrediente.push({ idProd: null, qty: 1 });
     await db_upsertReteta(retete[rIdx]);
@@ -4421,8 +4466,12 @@ async function addRecipe() {
     const newReteta = { id: Date.now(), selectat: true, nume: 'Meniu Nou', ore: 1, portii: 1, ingrediente: [], tags: '' };
     retete.push(newReteta);
     await db_upsertReteta(newReteta);
+    newRecipeId = newReteta.id;
     render();
 }
+
+
+
 
 async function confirmDeleteRecipe(idx) {
     const reteta = retete[idx];
@@ -4484,6 +4533,7 @@ function renderPickerOptions() {
 async function selectProduct(id) {
     retete[activeCtx.rIdx].ingrediente[activeCtx.iIdx].idProd = id;
     lastEditedId = retete[activeCtx.rIdx].id;
+    if (newRecipeId === retete[activeCtx.rIdx].id) newRecipeId = null;
     await db_upsertReteta(retete[activeCtx.rIdx]);
     await resetConfirmari();
     closeSheets();
