@@ -4983,6 +4983,68 @@ ${unavailable.length > 0 ? `<div style="height:1px;background:linear-gradient(to
 }
 
 
+const SNAP_KEY = 'foodmenu_snap_v1';
+const SNAP_TTL = 12 * 3600 * 1000;
+let snapFetchedAt = 0;
+let snapTimer = null;
+
+function saveSnapshot() {
+    if (!snapFetchedAt) return;
+    try {
+        localStorage.setItem(SNAP_KEY, JSON.stringify({
+            t: snapFetchedAt, catalog, retete, frigider, recurente, selectiiSalvate, shoppingConfirmari,
+            np: document.getElementById('num-persoane-input').value,
+            fnp: document.getElementById('fridge-num-persoane-input').value
+        }));
+    } catch (e) {}
+}
+function scheduleSnapshot() {
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(saveSnapshot, 500);
+}
+function applySnap(s) {
+    catalog = s.catalog; retete = s.retete;
+    frigider = s.frigider || []; recurente = s.recurente || [];
+    selectiiSalvate = s.selectiiSalvate || []; shoppingConfirmari = s.shoppingConfirmari || {};
+    document.getElementById('num-persoane-input').value = s.np || '1';
+    document.getElementById('fridge-num-persoane-input').value = s.fnp || '1';
+    snapFetchedAt = s.t;
+}
+
+async function loadAllData(force) {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null'); } catch (e) {}
+    const valid = old && Array.isArray(old.catalog) && Array.isArray(old.retete);
+
+    if (!force && valid && Date.now() - old.t < SNAP_TTL) { applySnap(old); return; }
+
+    const defaultCatalog = catalog;
+    await Promise.all([
+        db_loadCatalog(), db_loadRetete(), db_loadNumPersoane(), db_loadFridgeNumPersoane(),
+        db_loadFrigider(), db_loadConfirmari(), db_loadSelectiiSalvate(), db_loadRecurente()
+    ]);
+
+    // dacă descărcarea a eșuat (catalogul a rămas cel implicit), folosim cache-ul vechi
+    if (catalog === defaultCatalog && valid) { applySnap(old); return; }
+
+    snapFetchedAt = Date.now();
+    saveSnapshot();
+}
+
+async function forceRefreshData() {
+    await loadAllData(true);
+    render();
+    if (currentTab === 'fridge') renderFridge();
+    alert('Date reîncărcate din Supabase');
+}
+
+// salvează automat cache-ul după fiecare modificare
+['render', 'renderFridge', 'buildShoppingListContent', 'renderSavedMenusList'].forEach(n => {
+    const orig = window[n];
+    window[n] = function () { const r = orig.apply(this, arguments); scheduleSnapshot(); return r; };
+});
+
+
 // ============================================================
 // INIT
 // ============================================================
@@ -4993,14 +5055,9 @@ window.onload = async function () {
     document.body.classList.add('suppress-keyboard');
     setTimeout(() => document.body.classList.remove('suppress-keyboard'), 2500);
 
-    await db_loadCatalog();
-    await db_loadRetete();
-    await db_loadNumPersoane();
-    await db_loadFridgeNumPersoane();
-    await db_loadFrigider();
-    await db_loadConfirmari();
-    await db_loadSelectiiSalvate();
-    await db_loadRecurente();
+    await loadAllData(false);
+    document.getElementById('view-subtitle').onclick = forceRefreshData;
+
 
 
 
