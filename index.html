@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Meniu 🇮🇹</title>
 
 <link rel="apple-touch-icon" href="https://github.com/markyz1337/food-menu-eur/raw/refs/heads/main/icon.png">
@@ -18,6 +18,35 @@
         :root { --primary: #c084fc; --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(255, 255, 255, 0.1); }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #020205; color: #ffffff; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
         body.pb-44 { padding-bottom: 120px; }
+
+        :root { --safe-top: env(safe-area-inset-top, 0px); }
+
+        /* spațiu sub Dynamic Island */
+        body > .p-6.max-w-lg { padding-top: calc(1.5rem + var(--safe-top)); }
+
+        /* bandă care acoperă zona status bar când derulezi */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--safe-top);
+            background: rgba(2, 2, 5, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 850;
+            pointer-events: none;
+        }
+
+        /* bara de căutare rămâne sus la scroll */
+           .sticky-search {
+            position: sticky;
+            top: var(--safe-top);
+            z-index: 800;
+            margin: 0 -24px 6px;
+            padding: 8px 24px 22px;
+            /* fundal plin sus, care se topește spre jos: cardurile intră lin sub bară, fără muchie tăiată */
+            background: linear-gradient(to bottom, #020205 0%, #020205 62%, rgba(2, 2, 5, 0) 100%);
+        }
         #view-title { color: #ffffff !important; text-shadow: 0 4px 12px rgba(0,0,0,0.5); display: block; opacity: 1; }
         .orb { position: fixed; width: 500px; height: 500px; background: radial-gradient(circle, rgba(192, 132, 252, 0.1) 0%, transparent 70%); z-index: -1; filter: blur(80px); animation: float 20s infinite alternate; }
         @keyframes float { from { transform: translate(-10%, -10%); } to { transform: translate(30%, 20%); } }
@@ -83,6 +112,30 @@
         .nav-btn { flex: 1; padding: 15px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255, 255, 255, 0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 30px; display: flex; align-items: center; justify-content: center; }
         .nav-btn.active { color: #ffffff; background: rgba(192, 132, 252, 0.2); box-shadow: inset 0 0 15px rgba(192, 132, 252, 0.1); }
 
+        .nav-exit {
+            flex: none;
+            width: 44px;
+            height: 44px;
+            margin-right: 6px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-exit:active {
+            transform: scale(0.9);
+            color: #ffffff;
+            background: rgba(192, 132, 252, 0.2);
+            border-color: rgba(192, 132, 252, 0.4);
+        }
+
         .bottom-sheet {
             position: fixed;
             bottom: 0;
@@ -100,7 +153,7 @@
         .bottom-sheet.active {
             display: flex;
         }
-        .bottom-sheet.full { height: 100vh !important; height: 100dvh !important; top: 0; border-radius: 0; background: #020205; }
+        .bottom-sheet.full { height: 100vh !important; height: 100dvh !important; top: 0; border-radius: 0; background: #020205; padding-top: var(--safe-top); }
         .bottom-sheet .absolute.bottom-6 button { box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
 
         #product-options { flex-grow: 1; overflow-y: auto; padding: 0 20px 120px 20px; scrollbar-width: none; }
@@ -1108,7 +1161,7 @@
     </div>
 </header>
 
-    <div id="search-container" class="mb-6">
+    <div id="search-container" class="sticky-search">
         <div class="relative flex items-center">
             <input type="text" id="main-search" oninput="updateSearch(this.value)" onfocus="this.select()" placeholder="Caută în meniu..."
                    class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 pr-12 text-sm font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500/50 transition-all">
@@ -1284,6 +1337,12 @@ onblur="if(!this.value||this.value==='0')this.value='1'; db_saveFridgeNumPersoan
 </div>
 
 <nav class="tab-bar">
+<button class="nav-exit" aria-label="Ieșire" onclick="parent.postMessage({type:'hope-close-lockscreen'},'*')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H6"></path>
+        <path d="M11.5 6.5L6 12l5.5 5.5"></path>
+    </svg>
+</button>
 <button onclick="handleMeniuriNavClick()" id="nav-home" class="nav-btn active"><span>Meniuri</span></button>
 
     <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn"><span>Catalog</span></button>
@@ -1305,8 +1364,10 @@ onblur="if(!this.value||this.value==='0')this.value='1'; db_saveFridgeNumPersoan
     let scrollTimeout = null;
     let initialViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
+    window.__setSavedScroll = function(y) { savedScrollY = y; };
+
     function scrollInputIntoView(el) {
-        if (!el) return;
+        if (!el || el.id === 'main-search') return;
         const rect = el.getBoundingClientRect();
         const targetTop = rect.top + window.scrollY - 80;
         window.scrollTo({ top: targetTop, behavior: 'smooth' });
@@ -3550,7 +3611,19 @@ function updateSearch(val) {
     searchDebounceTimer = setTimeout(() => {
         searchTerm = normalizeText(val);
         render();
+        requestAnimationFrame(scrollToFirstResult);
     }, 180);
+}
+
+function scrollToFirstResult() {
+    if (!searchTerm) return;
+    const bar = document.getElementById('search-container');
+    const first = document.querySelector('#recipes-list > div') || document.querySelector('#recurente-list > div');
+    if (!bar || !first) return;
+    const barBottom = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight;
+    const y = Math.max(0, first.getBoundingClientRect().top + window.scrollY - barBottom - 4);
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    if (window.__setSavedScroll) window.__setSavedScroll(y);
 }
 
 
