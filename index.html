@@ -47,6 +47,37 @@
             /* fundal plin sus, care se topește spre jos: cardurile intră lin sub bară, fără muchie tăiată */
             background: linear-gradient(to bottom, #020205 0%, #020205 62%, rgba(2, 2, 5, 0) 100%);
         }
+        
+                /* rând flex pentru bara de căutare + buton sus */
+        .sticky-search:not(.hidden) { display: flex; align-items: flex-start; }
+
+        .scroll-top-btn {
+            flex: none;
+            width: 0;
+            height: 54px;
+            margin-right: 0;
+            padding: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 16px;
+            background: rgba(192, 132, 252, 0.15);
+            color: #d8b4fe;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, transform 0.15s ease;
+        }
+        .scroll-top-btn.show {
+            width: 54px;
+            margin-right: 10px;
+            opacity: 1;
+            pointer-events: auto;
+            border-color: rgba(192, 132, 252, 0.35);
+        }
+        .scroll-top-btn:active { transform: scale(0.92); }
+        
         #view-title { color: #ffffff !important; text-shadow: 0 4px 12px rgba(0,0,0,0.5); display: block; opacity: 1; }
         .orb { position: fixed; width: 500px; height: 500px; background: radial-gradient(circle, rgba(192, 132, 252, 0.1) 0%, transparent 70%); z-index: -1; filter: blur(80px); animation: float 20s infinite alternate; }
         @keyframes float { from { transform: translate(-10%, -10%); } to { transform: translate(30%, 20%); } }
@@ -859,6 +890,32 @@
             to   { transform: translateX(-50%); }
         }
 
+        /* ============ MENIURI COMPACTE ============ */
+        #recipes-list > .glass-card { padding: 12px 14px; border-radius: 22px; }
+        #recipes-list > .glass-card + .glass-card { margin-top: 10px !important; }
+
+        /* titlu + bifă */
+        #recipes-list > .glass-card > .flex.items-center.gap-4 { gap: 10px; margin-bottom: 2px; }
+        #recipes-list > .glass-card > .flex.items-center.gap-4 input[type="checkbox"] { width: 22px; height: 22px; }
+        #recipes-list > .glass-card > .flex.items-center.gap-4 .marquee-track,
+        #recipes-list > .glass-card > .flex.items-center.gap-4 input.text-xl { font-size: 17px; line-height: 1.2; }
+
+        /* taguri */
+        #recipes-list .recipe-content-wrapper > .flex.items-center.mb-4 { margin-bottom: 6px; margin-left: 32px; }
+
+        /* ingrediente */
+        #recipes-list .recipe-content-wrapper .space-y-2 { margin-bottom: 4px; }
+        #recipes-list .recipe-content-wrapper .space-y-2 > * + * { margin-top: 4px !important; }
+        #recipes-list .recipe-content-wrapper .space-y-2 > div { padding: 3px 8px 3px 6px; border-radius: 14px; }
+        #recipes-list .ing-qty-wrap { padding: 2px 8px; }
+
+        /* separator + statistici */
+        #recipes-list .card-divider { margin: 6px 0 4px; }
+        #recipes-list .recipe-stats-footer { padding-top: 2px; gap: 6px; }
+        #recipes-list .recipe-stats-footer input { font-size: 18px; line-height: 1.1; }
+        #recipes-list .recipe-stats-footer .bg-purple-500\/10 { padding-top: 3px; padding-bottom: 3px; }
+        #recipes-list .recipe-stats-footer .bg-purple-500\/10 .text-lg { font-size: 16px; }
+
 
     </style>
 </head>
@@ -1162,7 +1219,14 @@
 </header>
 
     <div id="search-container" class="sticky-search">
-        <div class="relative flex items-center">
+        <button id="scroll-top-btn" class="scroll-top-btn" aria-label="Sus" onclick="scrollToTopBtn()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4h14"></path>
+                <path d="M12 20V8"></path>
+                <path d="M6.5 13.5L12 8l5.5 5.5"></path>
+            </svg>
+        </button>
+        <div class="relative flex items-center" style="flex:1;min-width:0;">
             <input type="text" id="main-search" oninput="updateSearch(this.value)" onfocus="this.select()" placeholder="Caută în meniu..."
                    class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 pr-12 text-sm font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500/50 transition-all">
             <button id="clear-search" onclick="clearSearch()"
@@ -5121,6 +5185,22 @@ async function forceRefreshData() {
 // ============================================================
 // INIT
 // ============================================================
+
+// ============================================================
+// BUTON SUS (apare în bara de căutare la scroll)
+// ============================================================
+function scrollToTopBtn() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.__setSavedScroll) window.__setSavedScroll(0);
+}
+(function () {
+    const btn = document.getElementById('scroll-top-btn');
+    if (!btn) return;
+    function update() { btn.classList.toggle('show', window.scrollY > 240); }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+})();
+
 
 window.onload = async function () {
     document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('active'));
