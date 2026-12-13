@@ -245,157 +245,114 @@ input[type=number]:focus{color:#c084fc!important}
 // ==UserScript==
 // @name         Meniu – scanare prețuri
 // @namespace    meniu-scan
-// @version      1.6
-// @description  Parcurge linkurile din catalog (Supabase) la 3 secunde și salvează prețul pe unitate fără reducere (€/kg, €/l, €/buc)
+// @version      3.1
+// @description  Citește în paralel prețul pe unitate fără reducere direct din API, fără să deschidă paginile
 // @match        https://spesaonline.esselunga.it/*
-// @run-at       document-start
 // @noframes
 // @grant        GM_xmlhttpRequest
-// @grant        GM_getValue
-// @grant        GM_setValue
-// @grant        GM_deleteValue
 // @connect      fndjrfieitieqzafhyzz.supabase.co
 // ==/UserScript==
 (function(){
 'use strict';
 const SB='https://fndjrfieitieqzafhyzz.supabase.co/rest/v1/foodmenu_euro';
 const KEY='sb_publishable_bHDKjiKAVHqW199ICw7i2g_O3olYMAr';
-const GAP=800,MAX_WAIT=6000,STALE=90000;
-const UNAVAIL_RE=/IL\s+PRODOTTO\s+CERCATO\s+NON\s+[ÈE]\s+PI[ÙU]\s+DISPONIBILE/i;
+const API='/commerce/resources/displayable/detail/code/';
+const PARALLEL=6;     // cereri simultane (pune 3 dacă serverul refuză)
+const MAX_FAILS=6;    // oprire după atâtea eșecuri la rând
 
 const req=(method,qs,body)=>new Promise((ok,no)=>GM_xmlhttpRequest({
   method,url:SB+qs,
   headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
   data:body?JSON.stringify(body):undefined,
   onload:r=>r.status<300?ok(r.responseText):no(new Error(r.status)),onerror:no}));
-const load=()=>{try{return JSON.parse(GM_getValue('st','null'))}catch(e){return null}};
-const save=s=>GM_setValue('st',JSON.stringify(s));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const ready=()=>document.readyState!=='loading'?Promise.resolve():new Promise(r=>document.addEventListener('DOMContentLoaded',r));
 
+let stopped=false;
 function banner(t){
   let b=document.getElementById('__meniu_scan');
   if(!b){b=document.createElement('div');b.id='__meniu_scan';
-    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:10px 14px;border-radius:14px;background:#111;color:#fff;font:700 13px -apple-system,sans-serif;text-align:center;opacity:.92';
-    b.onclick=()=>{GM_deleteValue('st');b.textContent='Oprit'};
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:10px 14px;border-radius:14px;background:#111;color:#fff;font:700 13px -apple-system,sans-serif;text-align:center;opacity:.95';
+    b.onclick=()=>{stopped=true;b.textContent='Oprit'};
     document.body.appendChild(b)}
   b.textContent=t;
 }
 
 const UF={kg:['kg',1],hg:['kg',.1],etto:['kg',.1],g:['kg',.001],l:['l',1],lt:['l',1],litro:['l',1],cl:['l',.01],ml:['l',.001],pz:['buc',1],pezzo:['buc',1],pezzi:['buc',1]};
 const want=u=>({kg:'kg',l:'l',litri:'l',buc:'buc'})[String(u||'').toLowerCase().replace(/[^a-z]/g,'')]||null;
-const UNIT_RE=/(\d+[.,]\d{1,3})\s*€\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b|€\s*(\d+[.,]\d{1,3})\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b/gi;
+const UNIT_RE=/(\d+(?:[.,]\d{1,3})?)\s*€\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b/i;
 
-function isUnavailable(){
-  const t=document.body?document.body.innerText:'';
-  return UNAVAIL_RE.test(t);
+function extract(p){
+  const promo=p.price>p.discountedPrice&&p.discountedPrice>0;
+  const text=(promo&&p.fullUnitPriceLabel)||p.label||'';
+  const m=text.match(UNIT_RE);
+  if(!m)return[];
+  let v=parseFloat(m[1].replace(',','.'));
+  // la promoție fără etichetă întreagă, recalculez din raportul prețurilor
+  if(promo&&!p.fullUnitPriceLabel)v*=p.price/p.discountedPrice;
+  const n=parseFloat(m[2])||1,[type,f]=UF[m[3].toLowerCase()];
+  return[{v:+(v/(n*f)).toFixed(2),l:'€/'+type,t:type,o:m[0],strike:promo?1:0}];
 }
 
-function parseMatches(text,isStrikethrough){
-  const re=new RegExp(UNIT_RE.source,'gi');
-  const items=[];
-  let m;
-  while((m=re.exec(text))){
-    const v=parseFloat((m[1]||m[4]).replace(',','.')),n=parseFloat(m[2]||m[5])||1,[type,f]=UF[(m[3]||m[6]).toLowerCase()];
-    if(!v||!f)continue;
-    items.push({v:+(v/(n*f)).toFixed(2),l:'€/'+type,t:type,o:m[0].replace(/\s+/g,' ').trim(),strike:isStrikethrough?1:0});
-  }
-  return items;
-}
-
-function getStrikethroughText(){
-  const parts=[];
-  const els=document.querySelectorAll('del,s,strike,[style*="line-through"]');
-  for(const el of els){
-    const txt=(el.innerText||el.textContent||'').trim();
-    if(txt)parts.push(txt);
-  }
-  return parts.join('\n');
-}
-
-function extract(unit){
-  const w=want(unit);
-  const strikeItems=parseMatches(getStrikethroughText(),true);
-  const allItems=parseMatches(document.body?document.body.innerText:'',false);
-
-  const byType=new Map();
-  // Preferăm întotdeauna prețurile marcate ca tăiate (fără reducere), iar dacă există mai multe pe același tip, păstrăm valoarea mai mare
-  for(const it of [...strikeItems,...allItems]){
-    const prev=byType.get(it.t);
-    if(!prev){
-      byType.set(it.t,it);
-    }else if(it.strike>prev.strike||(it.strike===prev.strike&&it.v>prev.v)){
-      byType.set(it.t,it);
-    }
-  }
-
-  return Array.from(byType.values()).sort((a,b)=>(b.t===w)-(a.t===w));
-}
-
-async function step(st){
-  const it=st.q[st.i],t0=Date.now();
-  banner(`Scanare ${st.i+1}/${st.q.length} — ${it.nume}`);
-  let prices=[];
-  let unavailable=false;
-  while(Date.now()-t0<MAX_WAIT){
-    if(isUnavailable()){unavailable=true;break}
-    prices=extract(it.unit);
-    if(prices.length)break;
-    await sleep(150);
-  }
-  if(!unavailable&&!prices.length&&isUnavailable())unavailable=true;
-  if(unavailable)banner(`Indisponibil: ${it.nume}`);
-
-  const scan={t:Date.now(),prices};
-  if(unavailable){
-    scan.unavailable=true;
-    scan.err='produsul nu mai este disponibil';
-  }else if(!prices.length){
-    scan.err='nu am găsit preț / '+(it.unit||'?');
-  }
-
-  const body={scan:JSON.stringify(scan)};
-  // preț neschimbat: marcăm produsul ca verificat acum
-  if(prices.some(c=>c.l==='€/'+want(it.unit)&&Math.abs(c.v-it.pret_eur)<.005))body.modified_at=Date.now();
-  const saving=req('PATCH',`?tip=eq.catalog&id=eq.${encodeURIComponent(it.id)}`,body).catch(()=>{});
-  prices.length?st.ok++:st.err++;
-  st.i++;st.ts=Date.now();
-  if(!load())return;
-  if(st.i>=st.q.length){GM_deleteValue('st');banner(`Gata ✓ ${st.ok} ok · ${st.err} fără preț — revino în aplicație și apasă ↻`);return}
-  save(st);
-  await Promise.all([saving,sleep(Math.max(0,GAP-(Date.now()-t0)))]);
-  if(load())location.href=st.q[st.i].link;
+async function readProduct(it){
+  const code=(it.link.match(/\/prodotto\/(\d+)/)||[])[1];
+  if(!code)return{prices:[],err:'link fără cod de produs'};
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(location.origin+API+code,{
+      credentials:'include',signal:ctl.signal,
+      headers:{Accept:'application/json, text/plain, */*','X-PAGE-PATH':'supermercato'}});
+    if(r.status===404||r.status===410)return{prices:[],unavailable:true,err:'produsul nu mai este disponibil'};
+    if([401,403,429].includes(r.status))return{prices:[],blocked:r.status,err:'blocat '+r.status};
+    if(!r.ok)return{prices:[],err:'eroare '+r.status};
+    const p=(await r.json()).displayableProduct;
+    return p?{prices:extract(p)}:{prices:[],err:'răspuns fără produs'};
+  }catch(e){return{prices:[],err:'cererea a eșuat'}}
+  finally{clearTimeout(timer)}
 }
 
 async function startScan(){
+  stopped=false;
   banner('Citesc linkurile…');
   let rows;
   try{rows=JSON.parse(await req('GET','?tip=eq.catalog&link=not.is.null&select=id,nume,link,unit,pret_eur')).filter(r=>/^https?:\/\//i.test(r.link))}
   catch(e){return banner('Eroare la citirea linkurilor')}
-  if(!rows.length)return banner('Niciun link în catalog');
-  save({q:rows,i:0,ok:0,err:0,ts:Date.now()});
-  banner(`Pornesc: ${rows.length} produse…`);
-  await sleep(GAP);
-  location.href=rows[0].link;
+
+  const t0=Date.now(),saves=[];
+  let next=0,done=0,ok=0,fails=0,why='';
+  async function worker(){
+    while(!stopped&&!why&&next<rows.length){
+      const it=rows[next++];
+      const{prices,unavailable,blocked,err}=await readProduct(it);
+      if(blocked){why=`serverul a refuzat (${blocked})`;return}
+      const scan={t:Date.now(),prices};
+      if(unavailable)scan.unavailable=true;
+      if(!prices.length)scan.err=err||'nu am găsit preț / '+(it.unit||'?');
+      const body={scan:JSON.stringify(scan)};
+      if(prices.some(c=>c.l==='€/'+want(it.unit)&&Math.abs(c.v-it.pret_eur)<.005))body.modified_at=Date.now();
+      saves.push(req('PATCH',`?tip=eq.catalog&id=eq.${encodeURIComponent(it.id)}`,body).then(()=>true,()=>false));
+      done++;
+      if(prices.length){ok++;fails=0}else if(unavailable)fails=0;else fails++;
+      banner(`${done}/${rows.length} · ${ok} cu preț — ${it.nume}`);
+      if(fails>=MAX_FAILS)why=`${MAX_FAILS} produse la rând fără preț`;
+    }
+  }
+  await Promise.all(Array.from({length:PARALLEL},worker));
+  const lost=(await Promise.all(saves)).filter(x=>!x).length;
+  history.replaceState(null,'',location.pathname);
+  const sec=Math.round((Date.now()-t0)/1000);
+  banner((why?`Oprit: ${why} (${done}/${rows.length})`:`${stopped?'Oprit':'Gata ✓'} ${ok}/${done} cu preț în ${sec}s`)+(lost?` · ${lost} nesalvate`:' — apasă ↻ în aplicație'));
 }
 
 function startButton(){
-  if(document.getElementById('__meniu_start'))return;
   const b=document.createElement('button');
-  b.id='__meniu_start';b.textContent='↻';
+  b.textContent='↻';
   b.style.cssText='position:fixed;right:14px;bottom:90px;z-index:2147483647;width:48px;height:48px;border-radius:50%;border:1px solid rgba(192,132,252,.5);background:rgba(15,15,20,.92);color:#c084fc;font:800 22px -apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.5)';
   b.onclick=()=>{b.remove();startScan()};
   document.body.appendChild(b);
 }
 
-(async()=>{
-  const hash=location.hash,st=load();
-  const active=st&&Date.now()-st.ts<=STALE&&st.i<st.q.length;
-  await ready();
-  if(active)return step(st);
-  if(hash==='#meniu-scan')return startScan();
-  startButton();
-})();
+if(location.hash==='#meniu-scan')startScan();
+else startButton();
 })();
 
 </script>
