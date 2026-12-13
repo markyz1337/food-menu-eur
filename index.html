@@ -234,7 +234,7 @@ input[type=number]:focus{color:#c084fc!important}
 <div id="search-container" class="sticky-search"><div class="relative flex items-center" style="flex:1;min-width:0"><input type="text" id="main-search" oninput="updateSearch(this.value)" onfocus="this.select()" placeholder="Caută în meniu..." class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 pr-12 text-sm font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500/50 transition-all"><button id="clear-search" onclick="clearSearch()" class="hidden absolute right-4 w-8 h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-all"><span class="text-gray-400 text-xs font-bold">✕</span></button></div></div>
 <div id="page-home" class="space-y-6"><div class="mb-4" style="display:flex;align-items:stretch;gap:12px"><div class="person-picker-inline" onclick="document.getElementById('num-persoane-input').focus()" style="display:flex;align-items:center;gap:6px;padding:6px 12px;flex-shrink:0;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.25);border-radius:18px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input type="tel" id="num-persoane-input" value="1" inputmode="numeric" onfocus="preparePersonInput(this)" onblur="resetDacaEGol(this)" oninput="validarePersoane(this)" maxlength="1"></div><button onclick="generateMenuPDF()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.25);border-radius:18px;cursor:pointer;color:#d8b4fe;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:2px;transition:all .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Exportă PDF</button><button onclick="openSavedMenusModal()" style="width:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.25);border-radius:18px;cursor:pointer;color:#d8b4fe;transition:all .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button></div>
 <button onclick="addRecipe()" class="locked-only-block w-full py-5 glass-card border-dashed border-2 border-white/10 text-gray-400 font-black text-xs tracking-widest uppercase">+ Adaugă Meniu Nou</button><div id="recipes-list" class="space-y-6"></div><div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-2"></div><div id="recurente-section-anchor" class="flex items-center justify-between px-1" style="scroll-margin-top:100px"><h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">🛒 Cumpărături lunare</h3><span id="recurente-total-eur" class="text-xs font-black text-amber-400"></span></div><button onclick="addRecurent()" class="locked-only-block w-full py-5 glass-card border-dashed border-2 border-white/10 text-gray-400 font-black text-xs tracking-widest uppercase">+ Adaugă Produs Lunar</button><div id="recurente-list" class="space-y-4"></div></div>
-<div id="page-catalog" class="hidden space-y-4"><div class="px-2 mb-4"><div class="fridge-search-wrap"><input type="text" id="catalog-search" oninput="renderCatalog(); toggleCatalogClear(this.value)" onfocus="this.select()" placeholder="Caută în catalog..." class="search-pill" style="padding-right:36px"><span id="catalog-search-clear" class="fridge-search-clear" onclick="clearCatalogSearch()">✕</span></div></div><div class="flex justify-between items-center px-2 mb-4"><h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">Baza de Date Produse</h3><button onclick="addNewProductToCatalog()" class="locked-only text-xs font-bold text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">+ Produs</button></div><div id="catalog-list" class="space-y-3"></div></div>
+<div id="page-catalog" class="hidden space-y-4"><div class="px-2 mb-4"><div class="fridge-search-wrap"><input type="text" id="catalog-search" oninput="renderCatalog(); toggleCatalogClear(this.value)" onfocus="this.select()" placeholder="Caută în catalog..." class="search-pill" style="padding-right:36px"><span id="catalog-search-clear" class="fridge-search-clear" onclick="clearCatalogSearch()">✕</span></div></div><div class="flex justify-between items-center px-2 mb-4"><h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">Baza de Date Produse</h3><button onclick="addNewProductToCatalog()" class="locked-only text-xs font-bold text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">+ Produs</button></div><div id="catalog-filter" class="flex gap-2 px-2"></div><div id="catalog-list" class="space-y-3"></div></div>
 <div id="page-fridge" class="hidden space-y-4"><div class="flex justify-between items-center px-1 mb-2"><div><p class="text-[9px] font-black text-emerald-400 uppercase tracking-[3px]">Stoc disponibil</p></div><div class="flex items-center gap-2"><button onclick="generateFridgePDF()" class="flex items-center gap-2 px-4 py-2 bg-purple-500/15 border border-purple-500/30 rounded-full text-purple-400 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>PDF</button><button onclick="openFridgePicker()" class="flex items-center gap-2 px-4 py-2 bg-emerald-500/15 border border-emerald-500/30 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adaugă</button></div></div><div style="display:flex;align-items:center;gap:10px;margin-bottom:0"><div onclick="document.getElementById('fridge-num-persoane-input').focus()" style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.25);border-radius:14px;cursor:pointer;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input type="tel" id="fridge-num-persoane-input" value="1" inputmode="numeric" onfocus="this.select()" onblur="resetFridgePersoane(this)" oninput="let v=this.value.replace(/[^1-9]/g,''); if(v){this.value=v;this.blur();}" maxlength="1" style="background:transparent;border:none;color:#10b981;font-weight:800;font-size:15px;width:15px;text-align:center;outline:none"></div><div class="fridge-search-wrap" style="flex:1"><input type="text" id="fridge-stock-search" placeholder="Caută în stoc..." onfocus="this.select()" oninput="onFridgeStockSearch(this.value)"><span id="fridge-stock-clear" class="fridge-search-clear" onclick="clearFridgeSearch()">✕</span></div></div><div id="fridge-products-list" class="mb-2"></div><div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-4"></div><div id="fridge-results" class="space-y-3"></div></div></div>
 <input type="tel" id="hidden-password-input" style="position:absolute;opacity:0;pointer-events:none;top:0" maxlength="4">
 <div class="hud-status" onclick="openShoppingList()" style="cursor:pointer;padding:10px 18px"><div class="flex items-center gap-4"><div class="flex flex-col items-start leading-[1.1]"><span id="hud-EUR" class="text-base font-black tracking-tighter text-white">0.00 EUR</span><span id="hud-per-day" class="text-[10px] font-black text-emerald-400 uppercase tracking-tighter">0.00 EUR/zi</span></div><div class="w-[1px] h-7 bg-white/10"></div><div id="hud-hours" class="flex flex-col items-start leading-[1.1]"><span class="text-base font-black tracking-tighter text-white uppercase">0 zile</span><span class="text-[10px] font-black text-purple-400 uppercase tracking-tighter">0h / 12h</span></div></div></div>
@@ -245,8 +245,8 @@ input[type=number]:focus{color:#c084fc!important}
 // ==UserScript==
 // @name         Meniu – scanare prețuri
 // @namespace    meniu-scan
-// @version      1.3
-// @description  Parcurge linkurile din catalog (Supabase) la 3 secunde și salvează prețul pe unitatea produsului
+// @version      1.6
+// @description  Parcurge linkurile din catalog (Supabase) la 3 secunde și salvează prețul pe unitate fără reducere (€/kg, €/l, €/buc)
 // @match        https://spesaonline.esselunga.it/*
 // @run-at       document-start
 // @noframes
@@ -260,7 +260,8 @@ input[type=number]:focus{color:#c084fc!important}
 'use strict';
 const SB='https://fndjrfieitieqzafhyzz.supabase.co/rest/v1/foodmenu_euro';
 const KEY='sb_publishable_bHDKjiKAVHqW199ICw7i2g_O3olYMAr';
-const GAP=3000,MAX_WAIT=10000,STALE=90000;
+const GAP=800,MAX_WAIT=6000,STALE=90000;
+const UNAVAIL_RE=/IL\s+PRODOTTO\s+CERCATO\s+NON\s+[ÈE]\s+PI[ÙU]\s+DISPONIBILE/i;
 
 const req=(method,qs,body)=>new Promise((ok,no)=>GM_xmlhttpRequest({
   method,url:SB+qs,
@@ -283,39 +284,93 @@ function banner(t){
 
 const UF={kg:['kg',1],hg:['kg',.1],etto:['kg',.1],g:['kg',.001],l:['l',1],lt:['l',1],litro:['l',1],cl:['l',.01],ml:['l',.001],pz:['buc',1],pezzo:['buc',1],pezzi:['buc',1]};
 const want=u=>({kg:'kg',l:'l',litri:'l',buc:'buc'})[String(u||'').toLowerCase().replace(/[^a-z]/g,'')]||null;
-function extract(unit){
-  const w=want(unit),out=[],seen={};
-  const re=/(\d+[.,]\d{1,3})\s*€\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b|€\s*(\d+[.,]\d{1,3})\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b/gi;
-  const t=document.body.innerText;let m;
-  while((m=re.exec(t))){
+const UNIT_RE=/(\d+[.,]\d{1,3})\s*€\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b|€\s*(\d+[.,]\d{1,3})\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b/gi;
+
+function isUnavailable(){
+  const t=document.body?document.body.innerText:'';
+  return UNAVAIL_RE.test(t);
+}
+
+function parseMatches(text,isStrikethrough){
+  const re=new RegExp(UNIT_RE.source,'gi');
+  const items=[];
+  let m;
+  while((m=re.exec(text))){
     const v=parseFloat((m[1]||m[4]).replace(',','.')),n=parseFloat(m[2]||m[5])||1,[type,f]=UF[(m[3]||m[6]).toLowerCase()];
-    if(!v||seen[type]||(w&&type!==w))continue;
-    seen[type]=1;out.push({v:+(v/(n*f)).toFixed(2),l:'€/'+type});
+    if(!v||!f)continue;
+    items.push({v:+(v/(n*f)).toFixed(2),l:'€/'+type,t:type,o:m[0].replace(/\s+/g,' ').trim(),strike:isStrikethrough?1:0});
   }
-  return out;
+  return items;
+}
+
+function getStrikethroughText(){
+  const parts=[];
+  const els=document.querySelectorAll('del,s,strike,[style*="line-through"]');
+  for(const el of els){
+    const txt=(el.innerText||el.textContent||'').trim();
+    if(txt)parts.push(txt);
+  }
+  return parts.join('\n');
+}
+
+function extract(unit){
+  const w=want(unit);
+  const strikeItems=parseMatches(getStrikethroughText(),true);
+  const allItems=parseMatches(document.body?document.body.innerText:'',false);
+
+  const byType=new Map();
+  // Preferăm întotdeauna prețurile marcate ca tăiate (fără reducere), iar dacă există mai multe pe același tip, păstrăm valoarea mai mare
+  for(const it of [...strikeItems,...allItems]){
+    const prev=byType.get(it.t);
+    if(!prev){
+      byType.set(it.t,it);
+    }else if(it.strike>prev.strike||(it.strike===prev.strike&&it.v>prev.v)){
+      byType.set(it.t,it);
+    }
+  }
+
+  return Array.from(byType.values()).sort((a,b)=>(b.t===w)-(a.t===w));
 }
 
 async function step(st){
   const it=st.q[st.i],t0=Date.now();
   banner(`Scanare ${st.i+1}/${st.q.length} — ${it.nume}`);
   let prices=[];
-  while(Date.now()-t0<MAX_WAIT){prices=extract(it.unit);if(prices.length)break;await sleep(500)}
+  let unavailable=false;
+  while(Date.now()-t0<MAX_WAIT){
+    if(isUnavailable()){unavailable=true;break}
+    prices=extract(it.unit);
+    if(prices.length)break;
+    await sleep(150);
+  }
+  if(!unavailable&&!prices.length&&isUnavailable())unavailable=true;
+  if(unavailable)banner(`Indisponibil: ${it.nume}`);
+
   const scan={t:Date.now(),prices};
-  if(!prices.length)scan.err='nu am găsit preț / '+(it.unit||'?');
-  try{await req('PATCH',`?tip=eq.catalog&id=eq.${encodeURIComponent(it.id)}`,{scan:JSON.stringify(scan)})}catch(e){}
+  if(unavailable){
+    scan.unavailable=true;
+    scan.err='produsul nu mai este disponibil';
+  }else if(!prices.length){
+    scan.err='nu am găsit preț / '+(it.unit||'?');
+  }
+
+  const body={scan:JSON.stringify(scan)};
+  // preț neschimbat: marcăm produsul ca verificat acum
+  if(prices.some(c=>c.l==='€/'+want(it.unit)&&Math.abs(c.v-it.pret_eur)<.005))body.modified_at=Date.now();
+  const saving=req('PATCH',`?tip=eq.catalog&id=eq.${encodeURIComponent(it.id)}`,body).catch(()=>{});
   prices.length?st.ok++:st.err++;
   st.i++;st.ts=Date.now();
   if(!load())return;
   if(st.i>=st.q.length){GM_deleteValue('st');banner(`Gata ✓ ${st.ok} ok · ${st.err} fără preț — revino în aplicație și apasă ↻`);return}
   save(st);
-  await sleep(Math.max(0,GAP-(Date.now()-t0)));
+  await Promise.all([saving,sleep(Math.max(0,GAP-(Date.now()-t0)))]);
   if(load())location.href=st.q[st.i].link;
 }
 
 async function startScan(){
   banner('Citesc linkurile…');
   let rows;
-  try{rows=JSON.parse(await req('GET','?tip=eq.catalog&link=not.is.null&select=id,nume,link,unit')).filter(r=>/^https?:\/\//i.test(r.link))}
+  try{rows=JSON.parse(await req('GET','?tip=eq.catalog&link=not.is.null&select=id,nume,link,unit,pret_eur')).filter(r=>/^https?:\/\//i.test(r.link))}
   catch(e){return banner('Eroare la citirea linkurilor')}
   if(!rows.length)return banner('Niciun link în catalog');
   save({q:rows,i:0,ok:0,err:0,ts:Date.now()});
@@ -342,6 +397,7 @@ function startButton(){
   startButton();
 })();
 })();
+
 </script>
 
 <script>
@@ -837,9 +893,13 @@ function catalogCard(p,unused){
   const ic=(s,d)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   return`${open} style="flex-direction:column;align-items:stretch;gap:0;padding:18px;"><div class="w-full"><input class="font-bold text-base block text-white ${num} w-full" value="${p.nume}" onchange="updateCatalogField(${i},'nume',this.value)"><div class="flex items-center gap-1.5 mt-1"><span class="text-[10px] flex-shrink-0">🔍</span><input type="text" class="text-[9px] font-bold uppercase tracking-tight flex-grow ${num} truncate ${p.searchQuery?'text-cyan-400':'text-gray-600'}" value="${p.searchQuery||''}" placeholder="foloseşte numele produsului" onfocus="this.select()" ${ENTER} onchange="updateCatalogField(${i},'searchQuery',this.value.trim())"></div><div class="flex items-center gap-1.5 mt-1"><span class="text-[10px] flex-shrink-0">🔗</span><input type="text" inputmode="url" class="text-[9px] font-bold tracking-tight flex-grow ${num} truncate ${p.link?'text-emerald-400':'text-gray-600'}" value="${p.link||''}" placeholder="link produs" onfocus="this.select()" ${ENTER} onchange="updateCatalogField(${i},'link',fixLink(this.value.trim()))"></div><div class="flex items-center gap-2 mt-1.5 flex-wrap">${dateBadge(p)}${badge}</div></div><div class="h-px w-full bg-white/[0.06] my-3"></div><div class="flex items-center justify-between gap-2"><div class="bg-white/5 px-2 py-2 rounded-xl flex flex-col items-center border border-white/5" style="width:76px;flex-shrink:0;"><input type="number" step="0.01" inputmode="decimal" class="text-center font-black text-emerald-400 ${num}" value="${p.pretEur}" onfocus="this.select()" ${ENTER} onblur="updateCatalogFieldAndScroll('${p.id}',${i},'pretEur',parseFloat(this.value)||0)" style="width:100%;-moz-appearance:textfield;-webkit-appearance:none;"><div class="flex items-center gap-1" style="white-space:nowrap"><span class="text-[8px] font-bold text-gray-600">EUR /</span><input class="text-[8px] font-black text-gray-500 uppercase ${num}" value="${p.unit}" onchange="updateCatalogField(${i},'unit',this.value)" style="width:${p.unit.length+1}ch;flex-shrink:0"></div></div><div class="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded-2xl p-1.5">${btn(`openAuchanForProduct('${p.id}')`,'blue',ic(13,'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'))}${btn(`editSearchQuery('${p.id}')`,'cyan',ic(12,'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'),' title="Termen de cautare personalizat"')}${btn(`confirmDeleteCatalogItem(${i})`,'red','✕')}</div></div></div>`;
 }
+
+let linkFilter='all';
 function renderCatalog(){
   const q=normalizeText($('catalog-search').value),used=new Set(retete.flatMap(r=>r.ingrediente.map(i=>i.idProd)));
-  const list=catalog.filter(p=>normalizeText(p.nume).includes(q)).sort((a,b)=>a.pretEur-b.pretEur);
+const withLink=catalog.filter(p=>p.link).length;
+$('catalog-filter').innerHTML=[['all','Toate',catalog.length],['yes','Cu link',withLink],['no','Fără link',catalog.length-withLink]].map(([k,t,n])=>`<button class="fridge-toggle-btn ${linkFilter===k?'active':''}" onclick="linkFilter='${k}';renderCatalog()">${t} ${n}</button>`).join('');
+const list=catalog.filter(p=>normalizeText(p.nume).includes(q)&&(linkFilter==='all'||p.id===newCatalogId||!!p.link===(linkFilter==='yes'))).sort((a,b)=>a.pretEur-b.pretEur);
   const k=list.findIndex(p=>p.id===newCatalogId),pin=k>-1?list.splice(k,1):[];
   const no=list.filter(p=>!used.has(p.id));
   let h=[...pin,...list.filter(p=>used.has(p.id))].map(p=>catalogCard(p,false)).join('');
@@ -870,7 +930,71 @@ async function confirmDeleteCatalogItem(i){
 
 const fixLink=v=>v&&!/^https?:\/\//i.test(v)?'https://'+v:v;
 const db_clearScan=id=>dbRun('scan',()=>sb().update({scan:null}).eq('tip','catalog').eq('id',String(id)));
-function openPriceUpdateModal(){renderPriceUpdate();modalOn('price-update-modal')}
+function openPriceUpdateModal(){puTab=null;renderPriceUpdate();modalOn('price-update-modal');reloadPriceScan()}
+function closePriceUpdateModal(){modalOff('price-update-modal')}
+function startPriceScan(){
+  if(!catalog.some(p=>p.link))return alert('Niciun produs nu are link.');
+  window.open('https://spesaonline.esselunga.it/#meniu-scan','_blank');
+}
+async function reloadPriceScan(){await db_loadCatalog();renderPriceUpdate();render()}
+
+let puTab=null;
+const PU_TABS={diff:'💶 Preț nou',unit:'⚖️ Altă unitate',gone:'⛔ Indisponibil',none:'❓ Fără preț',ok:'✓ La zi'};
+const UN=u=>({kg:'kg',l:'l',litri:'l',buc:'buc'})[String(u||'').toLowerCase().replace(/[^a-z]/g,'')]||null;
+const getScan=p=>{try{return JSON.parse(p.scan)}catch(e){return null}};
+const db_saveScan=(id,s)=>dbRun('scan',()=>sb().update({scan:s?JSON.stringify(s):null}).eq('tip','catalog').eq('id',String(id)));
+const fullDate=t=>{if(!t)return'niciodată';const d=new Date(t);return`${pdfDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+
+function scanStatus(p,s){
+  if(s.unavailable)return'gone';
+  if(!s.prices?.length)return'none';
+  if(s.done)return'ok';
+  const m=s.prices.find(c=>c.l==='€/'+UN(p.unit));
+  if(!m)return'unit';
+  return Math.abs(m.v-p.pretEur)<.005?'ok':'diff';
+}
+function setPuTab(t){puTab=t;renderPriceUpdate()}
+
+function renderPriceUpdate(){
+  const rows=catalog.filter(p=>p.link).map(p=>{const s=getScan(p);return s&&{p,s,st:scanStatus(p,s)}}).filter(Boolean);
+  const count=k=>rows.filter(r=>r.st===k).length;
+  if(!puTab)puTab=Object.keys(PU_TABS).find(count)||'diff';
+  const linked=catalog.filter(p=>p.link).length;
+  $('pu-sub').textContent=`${linked} cu link · ${rows.length} scanate · ${linked-rows.length} nescanate`;
+  const tabs=`<div class="flex flex-wrap gap-2 mb-4">${Object.entries(PU_TABS).map(([k,t])=>`<button class="fridge-toggle-btn ${puTab===k?'active':''}" onclick="setPuTab('${k}')">${t} ${count(k)}</button>`).join('')}</div>`;
+  const small=(fn,t)=>`<button class="saved-menu-btn-apply" onclick="${fn}">${t}</button>`;
+  const cards=rows.filter(r=>r.st===puTab).map(({p,s,st})=>{
+    const prices=st==='diff'||st==='unit'?s.prices.map(c=>small(`applyScanPrice('${p.id}',${c.v},'${c.l.slice(2)}')`,`${c.v.toFixed(2)} ${c.l}`)).join(''):'';
+    const msg=st==='unit'?`Am găsit doar ${s.prices.map(c=>c.l).join(', ')}, în catalog e ${p.unit}`:st==='gone'?'Linkul / produsul nu mai este disponibil':st==='none'?s.err:'';
+    const actions=st==='gone'||st==='none'?small(`openAuchanForProduct('${p.id}')`,'Deschide')+small(`newLink('${p.id}')`,'🔗 Link nou'):prices+(st!=='ok'?small(`keepScan('${p.id}')`,'Păstrez'):'');
+    return`<div class="saved-menu-card"><p class="saved-menu-name truncate">${p.nume}</p><p class="text-[10px] font-bold text-emerald-400 mb-1">${p.pretEur.toFixed(2)} EUR / ${p.unit}</p><p class="text-[9px] font-bold text-gray-500 uppercase mb-1">Actualizat: ${fullDate(p.modifiedAt||p.addedAt)}<br>Scanat: ${fullDate(s.t)}</p>${msg?`<p class="text-[10px] font-bold text-amber-400 mb-2">${msg}</p>`:''}<div class="saved-menu-actions flex-wrap mt-2">${actions}</div></div>`;
+  }).join('');
+  $('pu-list').innerHTML=tabs+(cards||'<p class="text-center text-gray-500 py-8 font-black text-[10px] uppercase tracking-widest">Nimic aici</p>');
+}
+
+async function saveChecked(p){
+  const s=getScan(p);s.done=true;p.scan=JSON.stringify(s);p.modifiedAt=Date.now();
+  renderPriceUpdate();render();
+  await db_upsertCatalogItem(p);await db_saveScan(p.id,s);
+}
+async function applyScanPrice(id,v,u){
+  const p=prodById(id);if(!p)return;
+  if(u!==UN(p.unit)){
+    if(!confirm(`Schimbi unitatea din ${p.unit} în ${u}? Verifică apoi cantitățile din rețete.`))return;
+    p.unit=u==='kg'?'Kg':u;
+  }
+  p.pretEur=v;await saveChecked(p);
+}
+async function keepScan(id){const p=prodById(id);if(p)await saveChecked(p)}
+async function newLink(id){
+  const p=prodById(id),v=prompt('Link nou:',p.link);
+  if(!v?.trim())return;
+  p.link=fixLink(v.trim());p.scan=null;p.modifiedAt=Date.now();
+  renderPriceUpdate();render();
+  await db_upsertCatalogItem(p);await db_saveScan(id,null);
+}
+
+const fixLink=v=>v&&!/^https?:\/\//i.test(v)?'https://'+v:v;
 function closePriceUpdateModal(){modalOff('price-update-modal')}
 function startPriceScan(){
   if(!catalog.some(p=>p.link))return alert('Niciun produs nu are link.');
