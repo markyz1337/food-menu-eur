@@ -929,7 +929,6 @@ async function confirmDeleteCatalogItem(i){
 }
 
 const fixLink=v=>v&&!/^https?:\/\//i.test(v)?'https://'+v:v;
-const db_clearScan=id=>dbRun('scan',()=>sb().update({scan:null}).eq('tip','catalog').eq('id',String(id)));
 function openPriceUpdateModal(){puTab=null;renderPriceUpdate();modalOn('price-update-modal');reloadPriceScan()}
 function closePriceUpdateModal(){modalOff('price-update-modal')}
 function startPriceScan(){
@@ -993,28 +992,6 @@ async function newLink(id){
   renderPriceUpdate();render();
   await db_upsertCatalogItem(p);await db_saveScan(id,null);
 }
-
-const fixLink=v=>v&&!/^https?:\/\//i.test(v)?'https://'+v:v;
-function closePriceUpdateModal(){modalOff('price-update-modal')}
-function startPriceScan(){
-  if(!catalog.some(p=>p.link))return alert('Niciun produs nu are link.');
-  window.open('https://spesaonline.esselunga.it/#meniu-scan','_blank');
-}
-async function reloadPriceScan(){await db_loadCatalog();renderPriceUpdate();render()}
-function renderPriceUpdate(){
-  const rows=catalog.map(p=>{let s=null;try{s=p.scan?JSON.parse(p.scan):null}catch(e){}return{p,s}})
-    .filter(({p,s})=>s&&(s.err||!(s.prices||[]).some(c=>Math.abs(c.v-p.pretEur)<.005)));
-  $('pu-sub').textContent=`${catalog.filter(p=>p.link).length} cu link · ${catalog.filter(p=>p.scan).length} scanate · ${rows.length} de verificat`;
-  const btn=(p,c)=>`<div class="saved-menu-btn-apply" onclick="applyScanPrice('${p.id}',${c.v})">${c.v.toFixed(2)} EUR<span style="opacity:.6;margin-left:4px;font-size:8px">${c.l}</span></div>`;
-  $('pu-list').innerHTML=rows.length?rows.map(({p,s})=>`<div class="saved-menu-card"><p class="saved-menu-name truncate">${p.nume}</p><p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-3">Catalog: <span class="text-emerald-400">${p.pretEur.toFixed(2)} EUR / ${p.unit}</span>${s.err?` · <span class="text-red-400">${s.err}</span>`:''}</p><div class="saved-menu-actions">${(s.prices||[]).map(c=>btn(p,c)).join('')}<div class="saved-menu-btn-delete" onclick="dismissScan('${p.id}')" style="width:auto;padding:0 12px;font-size:9px;font-weight:900">PĂSTREZ</div></div></div>`).join(''):'<p class="text-center text-gray-500 py-8 font-black text-[10px] uppercase tracking-widest">Nimic de verificat</p>';
-}
-async function applyScanPrice(id,v){
-  const p=prodById(id);if(!p)return;
-  p.pretEur=v;p.modifiedAt=Date.now();p.scan=null;
-  renderPriceUpdate();
-  await db_upsertCatalogItem(p);await db_clearScan(id);render();
-}
-async function dismissScan(id){const p=prodById(id);if(!p)return;p.scan=null;renderPriceUpdate();await db_clearScan(id)}
 
 async function copyStayScript(btn){
   const code=$('stay-src').textContent.trim(),ta=$('stay-copy-area'),old=btn.textContent;
