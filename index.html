@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ro">
-<head>g
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Meniu 🇮🇹</title>
@@ -637,7 +637,8 @@ window.onload=async()=>{
   document.querySelectorAll('.bottom-sheet').forEach(s=>s.classList.remove('active'));
   document.body.classList.add('suppress-keyboard');
   setTimeout(()=>document.body.classList.remove('suppress-keyboard'),2500);
-  await loadAllData(false);
+await loadAllData(false);
+await db_loadCatalog();
   $('view-subtitle').onclick=forceRefreshData;
   $('fridge-deduct-toggle').classList.add('active');
   window.render?.();
