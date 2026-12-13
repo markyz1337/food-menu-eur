@@ -225,7 +225,7 @@ input[type=number]:focus{color:#c084fc!important}
 <div id="name-selectie-modal" class="mdl"><div class="modal-backdrop" onclick="closeNameSelectieModal()"></div><div class="modal-panel"><div class="flex items-center justify-between mb-4"><div><h3 id="name-selectie-title" class="text-lg font-black tracking-tighter text-white">Nume selecție</h3><p id="name-selectie-subtitle" class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Dă un nume acestei selecții</p></div><button onclick="closeNameSelectieModal()" class="w-9 h-9 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><input type="text" id="name-selectie-input" placeholder="ex: Meniuri preferate" class="search-pill w-full mb-4"><button onclick="confirmSaveCurrentSelection()" class="w-full py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest bg-purple-600 shadow-2xl shadow-purple-500/40">Salvează</button></div></div>
 <div id="confirm-delete-selectie-modal" class="mdl"><div class="modal-backdrop" onclick="closeConfirmDeleteSelectieModal()"></div><div class="modal-panel"><div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black tracking-tighter text-white">Ștergi selecția?</h3><p id="confirm-delete-selectie-name" class="text-[9px] font-bold uppercase tracking-[2px] text-red-400"></p></div><button onclick="closeConfirmDeleteSelectieModal()" class="w-9 h-9 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><p class="text-[11px] font-semibold text-gray-400 mb-5">Această selecție salvată va fi ștearsă definitiv. Nu afectează meniurile din planul tău curent.</p><div class="flex gap-3"><button onclick="closeConfirmDeleteSelectieModal()" class="flex-1 py-4 bg-white/5 border border-white/10 text-white rounded-2xl font-black text-xs uppercase tracking-widest">Anulează</button><button onclick="executeDeleteSelectieSalvata()" class="flex-1 py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest bg-red-600 shadow-2xl shadow-red-500/40">Șterge</button></div></div></div>
 <div id="meniuri-view-modal" class="mdl"><div class="modal-backdrop" onclick="closeMeniuriViewModal()"></div><div class="modal-panel"><div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black tracking-tighter text-white">Vezi</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Ce vrei să vizualizezi?</p></div><button onclick="closeMeniuriViewModal()" class="w-9 h-9 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><button onclick="goToMeniuriSimple()" class="mb-3 w-full py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest bg-purple-600 shadow-2xl shadow-purple-500/40">🍽️ Meniuri</button><button onclick="goToCheltuieliLunare()" class="w-full py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest bg-amber-600 shadow-2xl shadow-amber-500/40">🛒 Cheltuieli lunare</button></div></div>
-<div id="price-update-modal" class="mdl"><div class="modal-backdrop" onclick="closePriceUpdateModal()"></div><div class="modal-panel"><div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black tracking-tighter text-white">ACTUALIZARE PREȚURI</h3><p id="pu-sub" class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400"></p></div><button onclick="closePriceUpdateModal()" class="w-9 h-9 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><div class="flex gap-2 mb-4"><button class="saved-menu-btn-apply" onclick="startPriceScan()">▶ Scanează</button><button class="saved-menu-btn-apply" onclick="reloadPriceScan()">↻ Reîncarcă</button></div><div id="pu-list"></div></div></div>
+<div id="price-update-modal" class="mdl"><div class="modal-backdrop" onclick="closePriceUpdateModal()"></div><div class="modal-panel"><div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black tracking-tighter text-white">ACTUALIZARE PREȚURI</h3><p id="pu-sub" class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400"></p></div><button onclick="closePriceUpdateModal()" class="w-9 h-9 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><div class="flex gap-2 mb-4"><button class="saved-menu-btn-apply" onclick="startPriceScan()">▶ Scanează</button><button class="saved-menu-btn-apply" onclick="reloadPriceScan()">↻ Reîncarcă</button></div><button class="saved-menu-btn-apply" onclick="copyStayScript(this)" style="width:100%;margin-bottom:16px">📋 Copiază scriptul Stay</button><textarea id="stay-copy-area" readonly rows="8" class="search-pill w-full mb-4 hidden" style="font-size:10px;font-family:monospace"></textarea><div id="pu-list"></div></div></div>
 <div id="shopping-sheet" class="bottom-sheet full overflow-hidden" style="position:fixed"><div class="px-5 py-3.5 border-b border-white/10 bg-black/50" style="flex-shrink:0"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="text-base font-black tracking-tight text-white leading-tight">LISTĂ CUMPĂRĂTURI</h3><p id="shopping-summary-count" class="text-[8px] font-bold text-purple-400 uppercase tracking-[1.5px] truncate">0 PRODUSE TOTAL</p></div><div class="flex items-center gap-2 flex-shrink-0"><button id="fridge-deduct-toggle" onclick="toggleFridgeDeduct()" class="fridge-toggle-btn px-3 h-8" title="Scade din frigider"><span class="toggle-dot"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l9-4 9 4v12l-9 4-9-4V6z"/><path d="M12 2v20M3 6l9 4 9-4"/></svg></button><button onclick="openMenusManager()" class="px-3 h-8 bg-purple-500/20 border border-purple-500/30 rounded-xl text-[9px] font-black text-purple-300 uppercase tracking-tight active:scale-95 transition-all">Meniuri</button><button onclick="closeSheets()" class="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div></div></div><div id="shopping-list-content" class="flex-grow overflow-y-auto p-6 space-y-3 pb-36"></div><div id="shopping-fab"><div class="fab-badge" id="fab-badge-count">0</div><div style="display:flex;flex-direction:column;gap:3px"><span class="fab-label" id="fab-label-text">de adăugat în coș</span><div class="fab-progress-wrap"><div class="fab-progress-fill" id="fab-progress-fill" style="width:0%"></div></div><span class="fab-sublabel" id="fab-sublabel-text">0 / 0 confirmate</span></div></div></div>
 <div id="menus-manager-sheet" class="bottom-sheet full overflow-hidden" style="z-index:2500;background:#020205"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/80"><div><h3 class="text-xl font-black tracking-tighter text-white">GESTIONARE MENIURI</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Meniuri disponibile</p></div><button onclick="document.getElementById('menus-manager-sheet').classList.remove('active')" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full text-white font-bold">✕</button></div><div id="menus-manager-content" class="flex-grow overflow-y-auto p-6 space-y-3 pb-32"></div><div class="absolute bottom-8 left-0 w-full px-6 pointer-events-none"><button onclick="document.getElementById('menus-manager-sheet').classList.remove('active'); openShoppingList();" class="pointer-events-auto w-full py-5 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-2xl bg-purple-600 shadow-purple-500/40">Gata, Revino la Listă</button></div></div>
 <div id="fridge-product-picker" class="bottom-sheet full"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/50"><div><h3 class="text-xl font-black tracking-tighter">ADAUGĂ ÎN FRIGIDER</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-emerald-400">Selectează un produs din catalog</p></div><button onclick="closeSheets()" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full text-white font-bold">✕</button></div><div class="p-4 bg-black/20"><input type="text" id="fridge-picker-search" oninput="renderFridgePickerOptions()" placeholder="Caută produs..." class="search-pill w-full"></div><div id="fridge-product-options"></div><div class="absolute bottom-8 left-0 w-full px-6 pointer-events-none"><button id="fridge-picker-import-btn" onclick="importFridgePickerSelections()" class="pointer-events-auto w-full py-5 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-2xl bg-emerald-600 shadow-emerald-500/40 opacity-40 transition-all" style="pointer-events:none">Importă (0)</button></div></div>
@@ -240,6 +240,110 @@ input[type=number]:focus{color:#c084fc!important}
 <div class="hud-status" onclick="openShoppingList()" style="cursor:pointer;padding:10px 18px"><div class="flex items-center gap-4"><div class="flex flex-col items-start leading-[1.1]"><span id="hud-EUR" class="text-base font-black tracking-tighter text-white">0.00 EUR</span><span id="hud-per-day" class="text-[10px] font-black text-emerald-400 uppercase tracking-tighter">0.00 EUR/zi</span></div><div class="w-[1px] h-7 bg-white/10"></div><div id="hud-hours" class="flex flex-col items-start leading-[1.1]"><span class="text-base font-black tracking-tighter text-white uppercase">0 zile</span><span class="text-[10px] font-black text-purple-400 uppercase tracking-tighter">0h / 12h</span></div></div></div>
 <div id="product-picker" class="bottom-sheet full"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/50"><div><h3 class="text-xl font-black tracking-tighter">SELECTEAZĂ PRODUS</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Alege din catalogul de prețuri</p></div><button onclick="closeSheets()" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full text-white font-bold">✕</button></div><div class="p-4 bg-black/20"><input type="text" id="picker-search" oninput="renderPickerOptions()" placeholder="Caută în catalog..." class="search-pill w-full"></div><div id="product-options" class="px-4 space-y-2"></div><div class="absolute bottom-8 left-0 w-full px-6 pointer-events-none"><button onclick="closeSheets()" class="pointer-events-auto w-full py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest bg-purple-600 shadow-2xl shadow-purple-500/40">Gata / Închide</button></div></div>
 <nav class="tab-bar"><button id="nav-search" class="nav-exit" aria-label="Căutare" onclick="toggleSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button onclick="handleMeniuriNavClick()" id="nav-home" class="nav-btn active"><span>Meniuri</span></button><button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn"><span>Catalog</span></button><button onclick="switchTab('fridge')" id="nav-fridge" class="nav-btn"><span>❄️ Frigider</span></button></nav>
+
+<script type="text/plain" id="stay-src">
+// ==UserScript==
+// @name         Meniu – scanare prețuri
+// @namespace    meniu-scan
+// @version      1.2
+// @description  Parcurge linkurile din catalog (Supabase) la 3 secunde și salvează prețul pe unitatea produsului
+// @match        https://spesaonline.esselunga.it/*
+// @run-at       document-start
+// @noframes
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
+// @connect      fndjrfieitieqzafhyzz.supabase.co
+// ==/UserScript==
+(function(){
+'use strict';
+const SB='https://fndjrfieitieqzafhyzz.supabase.co/rest/v1/foodmenu_euro';
+const KEY='sb_publishable_bHDKjiKAVHqW199ICw7i2g_O3olYMAr';
+const GAP=3000,MAX_WAIT=10000,STALE=90000;
+
+const req=(method,qs,body)=>new Promise((ok,no)=>GM_xmlhttpRequest({
+  method,url:SB+qs,
+  headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+  data:body?JSON.stringify(body):undefined,
+  onload:r=>r.status<300?ok(r.responseText):no(new Error(r.status)),onerror:no}));
+const load=()=>{try{return JSON.parse(GM_getValue('st','null'))}catch(e){return null}};
+const save=s=>GM_setValue('st',JSON.stringify(s));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ready=()=>document.readyState!=='loading'?Promise.resolve():new Promise(r=>document.addEventListener('DOMContentLoaded',r));
+
+function banner(t){
+  let b=document.getElementById('__meniu_scan');
+  if(!b){b=document.createElement('div');b.id='__meniu_scan';
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:10px 14px;border-radius:14px;background:#111;color:#fff;font:700 13px -apple-system,sans-serif;text-align:center;opacity:.92';
+    b.onclick=()=>{GM_deleteValue('st');b.textContent='Oprit'};
+    document.body.appendChild(b)}
+  b.textContent=t;
+}
+
+const UF={kg:['kg',1],hg:['kg',.1],etto:['kg',.1],g:['kg',.001],l:['l',1],lt:['l',1],litro:['l',1],cl:['l',.01],ml:['l',.001],pz:['buc',1],pezzo:['buc',1],pezzi:['buc',1]};
+const want=u=>({kg:'kg',l:'l',litri:'l',buc:'buc'})[String(u||'').toLowerCase().replace(/[^a-z]/g,'')]||null;
+function extract(unit){
+  const w=want(unit),out=[],seen={};
+  const re=/(\d+[.,]\d{1,3})\s*€\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b|€\s*(\d+[.,]\d{1,3})\s*\/\s*(\d+\s*)?(kg|hg|etto|g|lt|litro|l|cl|ml|pz|pezzo|pezzi)\b/gi;
+  const t=document.body.innerText;let m;
+  while((m=re.exec(t))){
+    const v=parseFloat((m[1]||m[4]).replace(',','.')),n=parseFloat(m[2]||m[5])||1,[type,f]=UF[(m[3]||m[6]).toLowerCase()];
+    if(!v||seen[type]||(w&&type!==w))continue;
+    seen[type]=1;out.push({v:+(v/(n*f)).toFixed(2),l:'€/'+type});
+  }
+  return out;
+}
+
+async function step(st){
+  const it=st.q[st.i],t0=Date.now();
+  banner(`Scanare ${st.i+1}/${st.q.length} — ${it.nume}`);
+  let prices=[];
+  while(Date.now()-t0<MAX_WAIT){prices=extract(it.unit);if(prices.length)break;await sleep(500)}
+  const scan={t:Date.now(),prices};
+  if(!prices.length)scan.err='nu am găsit preț / '+(it.unit||'?');
+  try{await req('PATCH',`?tip=eq.catalog&id=eq.${encodeURIComponent(it.id)}`,{scan:JSON.stringify(scan)})}catch(e){}
+  prices.length?st.ok++:st.err++;
+  st.i++;st.ts=Date.now();
+  if(!load())return;
+  if(st.i>=st.q.length){GM_deleteValue('st');banner(`Gata ✓ ${st.ok} ok · ${st.err} fără preț — revino în aplicație și apasă ↻`);return}
+  save(st);
+  await sleep(Math.max(0,GAP-(Date.now()-t0)));
+  if(load())location.href=st.q[st.i].link;
+}
+
+async function startScan(){
+  banner('Citesc linkurile…');
+  let rows;
+  try{rows=JSON.parse(await req('GET','?tip=eq.catalog&link=not.is.null&select=id,nume,link,unit')).filter(r=>/^https?:\/\//i.test(r.link))}
+  catch(e){return banner('Eroare la citirea linkurilor')}
+  if(!rows.length)return banner('Niciun link în catalog');
+  save({q:rows,i:0,ok:0,err:0,ts:Date.now()});
+  banner(`Pornesc: ${rows.length} produse…`);
+  await sleep(GAP);
+  location.href=rows[0].link;
+}
+
+function startButton(){
+  if(document.getElementById('__meniu_start'))return;
+  const b=document.createElement('button');
+  b.id='__meniu_start';b.textContent='↻';
+  b.style.cssText='position:fixed;right:14px;bottom:90px;z-index:2147483647;width:48px;height:48px;border-radius:50%;border:1px solid rgba(192,132,252,.5);background:rgba(15,15,20,.92);color:#c084fc;font:800 22px -apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+  b.onclick=()=>{b.remove();startScan()};
+  document.body.appendChild(b);
+}
+
+(async()=>{
+  const hash=location.hash,st=load();
+  const active=st&&Date.now()-st.ts<=STALE&&st.i<st.q.length;
+  await ready();
+  if(active)return step(st);
+  if(hash==='#meniu-scan')return startScan();
+  startButton();
+})();
+})();
+</script>
+
 <script>
 const USE_SUPABASE=true,SUPABASE_URL='https://fndjrfieitieqzafhyzz.supabase.co',SUPABASE_ANON_KEY='sb_publishable_bHDKjiKAVHqW199ICw7i2g_O3olYMAr';
 const $=id=>document.getElementById(id);
@@ -787,6 +891,19 @@ async function applyScanPrice(id,v){
   await db_upsertCatalogItem(p);await db_clearScan(id);render();
 }
 async function dismissScan(id){const p=prodById(id);if(!p)return;p.scan=null;renderPriceUpdate();await db_clearScan(id)}
+
+async function copyStayScript(btn){
+  const code=$('stay-src').textContent.trim(),ta=$('stay-copy-area'),old=btn.textContent;
+  let ok=false;
+  try{await navigator.clipboard.writeText(code);ok=true}
+  catch(e){
+    ta.value=code;ta.classList.remove('hidden');ta.focus();ta.select();ta.setSelectionRange(0,code.length);
+    try{ok=document.execCommand('copy')}catch(e2){}
+  }
+  if(ok)ta.classList.add('hidden');
+  btn.textContent=ok?'✓ Copiat — lipește-l în Stay':'Copiază manual din câmpul de mai jos';
+  setTimeout(()=>{btn.textContent=old},2500);
+}
 
 let sqTarget=null;
 function openSearchQueryModal(item,save){
