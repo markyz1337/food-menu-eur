@@ -229,6 +229,7 @@ input[type=number]:focus{color:#c084fc!important}
 <div id="shopping-sheet" class="bottom-sheet full overflow-hidden" style="position:fixed"><div class="px-5 py-3.5 border-b border-white/10 bg-black/50" style="flex-shrink:0"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="text-base font-black tracking-tight text-white leading-tight">LISTĂ CUMPĂRĂTURI</h3><p id="shopping-summary-count" class="text-[8px] font-bold text-purple-400 uppercase tracking-[1.5px] truncate">0 PRODUSE TOTAL</p></div><div class="flex items-center gap-2 flex-shrink-0"><button id="fridge-deduct-toggle" onclick="toggleFridgeDeduct()" class="fridge-toggle-btn px-3 h-8" title="Scade din frigider"><span class="toggle-dot"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l9-4 9 4v12l-9 4-9-4V6z"/><path d="M12 2v20M3 6l9 4 9-4"/></svg></button><button onclick="openMenusManager()" class="px-3 h-8 bg-purple-500/20 border border-purple-500/30 rounded-xl text-[9px] font-black text-purple-300 uppercase tracking-tight active:scale-95 transition-all">Meniuri</button><button onclick="closeSheets()" class="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div></div></div><div id="shopping-list-content" class="flex-grow overflow-y-auto p-6 space-y-3 pb-36"></div><div id="shopping-fab"><div class="fab-badge" id="fab-badge-count">0</div><div style="display:flex;flex-direction:column;gap:3px"><span class="fab-label" id="fab-label-text">de adăugat în coș</span><div class="fab-progress-wrap"><div class="fab-progress-fill" id="fab-progress-fill" style="width:0%"></div></div><span class="fab-sublabel" id="fab-sublabel-text">0 / 0 confirmate</span></div></div></div>
 <div id="menus-manager-sheet" class="bottom-sheet full overflow-hidden" style="z-index:2500;background:#020205"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/80"><div><h3 class="text-xl font-black tracking-tighter text-white">GESTIONARE MENIURI</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Meniuri disponibile</p></div><button onclick="document.getElementById('menus-manager-sheet').classList.remove('active')" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full text-white font-bold">✕</button></div><div id="menus-manager-content" class="flex-grow overflow-y-auto p-6 space-y-3 pb-32"></div><div class="absolute bottom-8 left-0 w-full px-6 pointer-events-none"><button onclick="document.getElementById('menus-manager-sheet').classList.remove('active'); openShoppingList();" class="pointer-events-auto w-full py-5 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-2xl bg-purple-600 shadow-purple-500/40">Gata, Revino la Listă</button></div></div>
 <div id="fridge-product-picker" class="bottom-sheet full"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/50"><div><h3 class="text-xl font-black tracking-tighter">ADAUGĂ ÎN FRIGIDER</h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-emerald-400">Selectează un produs din catalog</p></div><button onclick="closeSheets()" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full text-white font-bold">✕</button></div><div class="p-4 bg-black/20"><input type="text" id="fridge-picker-search" oninput="renderFridgePickerOptions()" placeholder="Caută produs..." class="search-pill w-full"></div><div id="fridge-product-options"></div><div class="absolute bottom-8 left-0 w-full px-6 pointer-events-none"><button id="fridge-picker-import-btn" onclick="importFridgePickerSelections()" class="pointer-events-auto w-full py-5 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-2xl bg-emerald-600 shadow-emerald-500/40 opacity-40 transition-all" style="pointer-events:none">Importă (0)</button></div></div>
+<div id="preparare-modal" class="mdl" style="z-index:3800"><div class="modal-backdrop" onclick="closePreparare()"></div><div class="modal-panel" style="max-height:85vh;overflow-y:auto"><div class="flex items-center justify-between mb-4 gap-3"><div class="min-w-0"><h3 id="prep-title" class="text-lg font-black tracking-tighter text-white truncate"></h3><p class="text-[9px] font-bold uppercase tracking-[2px] text-purple-400">Mod de preparare</p></div><button onclick="closePreparare()" class="w-9 h-9 flex-shrink-0 flex items-center justify-center bg-white/5 rounded-full text-white font-bold text-sm">✕</button></div><div id="prep-view"></div><textarea id="prep-edit" class="search-pill w-full" rows="12" style="display:none;font-size:13px;line-height:1.5;resize:none" placeholder="Un pas pe fiecare rând..."></textarea><div id="prep-actions-view" class="mt-4"><button class="locked-only saved-menu-btn-apply" onclick="editPreparare()" style="width:100%">✎ Modifică</button></div><div id="prep-actions-edit" class="flex gap-2 mt-4" style="display:none"><button class="saved-menu-btn-apply" onclick="showPrepView()">Anulează</button><button class="saved-menu-btn-apply" onclick="savePreparare()">Salvează</button></div></div></div>
 <div class="orb"></div>
 <div class="p-6 max-w-lg mx-auto"><header class="mb-10 pt-4"><div class="flex items-center justify-between"><div><h1 id="view-title" class="text-4xl font-extrabold tracking-tighter" onclick="openBackupModal()" style="cursor:pointer">Planificator</h1><p id="view-subtitle" class="text-[10px] font-bold text-gray-500 tracking-[3px] uppercase mt-1">Configurator Mese</p></div><div class="flex items-center gap-2"><button id="collapse-btn" onclick="toggleCollapseAll()" class="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all bg-white/5 border border-white/10"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><polyline points="18 15 12 9 6 15"/></svg></button><button id="bulk-select-btn" onclick="toggleSelectAll()" class="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all bg-white text-black shadow-lg"><div id="bulk-select-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></button><button id="update-btn" onclick="openPriceUpdateModal()" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button><button id="lock-btn" onclick="toggleLock()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" id="icon-locked" style="color:#6b7280"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" id="icon-unlocked" style="color:#c084fc;display:none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></button></div></div></header>
 <div id="search-container" class="sticky-search"><div class="relative flex items-center" style="flex:1;min-width:0"><input type="text" id="main-search" oninput="updateSearch(this.value)" onfocus="this.select()" placeholder="Caută în meniu..." class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 pr-12 text-sm font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500/50 transition-all"><button id="clear-search" onclick="clearSearch()" class="hidden absolute right-4 w-8 h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-all"><span class="text-gray-400 text-xs font-bold">✕</span></button></div></div>
@@ -428,8 +429,8 @@ async function db_loadCatalog(){const d=await dbLoad('catalog',r=>({id:r.id,nume
 const db_upsertCatalogItem=p=>dbUpsert('catalog',{id:p.id,nume:p.nume,pret_eur:p.pretEur,unit:p.unit,search_query:p.searchQuery,link:p.link||null,added_at:p.addedAt,modified_at:p.modifiedAt});
 const db_deleteCatalogItem=id=>dbRemove('catalog',id);
 
-async function db_loadRetete(){const d=await dbLoad('reteta',r=>({id:Number(r.id),nume:r.nume||'',ore:Number(r.ore),portii:Number(r.portii),tags:r.tags||'',selectat:!!r.selectat,ingrediente:json(r.ingrediente)}));if(d)retete=d.sort((a,b)=>a.id-b.id)}
-const db_upsertReteta=x=>dbUpsert('reteta',{id:x.id,nume:x.nume,ore:x.ore,portii:x.portii,tags:x.tags,selectat:x.selectat,ingrediente:x.ingrediente});
+async function db_loadRetete(){const d=await dbLoad('reteta',r=>({id:Number(r.id),nume:r.nume||'',ore:Number(r.ore),portii:Number(r.portii),tags:r.tags||'',selectat:!!r.selectat,ingrediente:json(r.ingrediente),preparare:r.preparare||''}));if(d)retete=d.sort((a,b)=>a.id-b.id)}
+const db_upsertReteta=x=>dbUpsert('reteta',{id:x.id,nume:x.nume,ore:x.ore,portii:x.portii,tags:x.tags,selectat:x.selectat,ingrediente:x.ingrediente,preparare:x.preparare||''});
 const db_deleteReteta=id=>dbRemove('reteta',id);
 
 async function db_loadFrigider(){const d=await dbLoad('frigider',r=>({id:r.id,qty:Number(r.qty)||0,...dates(r)}));if(d)frigider=d}
@@ -464,7 +465,7 @@ function openBackupModal(){
   prepareCSV();
 }
 function closeBackupModal(){modalOff('backup-modal')}
-const CSV_COLS='tip id nume pret_eur unit qty selectat search_query ore portii tags ingrediente retete_ids recurente_ids num_persoane valoare confirmat added_at modified_at link scan'.split(' ');
+const CSV_COLS='tip id nume pret_eur unit qty selectat search_query ore portii tags ingrediente retete_ids recurente_ids num_persoane valoare confirmat added_at modified_at link scan preparare'.split(' ');
 const CSV_NUM=['pret_eur','qty','ore','portii','num_persoane','added_at','modified_at'],CSV_BOOL=['selectat','confirmat'],CSV_JSON=['ingrediente','retete_ids','recurente_ids'];
 const CSV_TIPURI=['setare','catalog','reteta','recurent','frigider','selectie','confirmare'];
 const csvEscape=f=>/[",\n\r]/.test(f)?'"'+f.replace(/"/g,'""')+'"':f;
@@ -649,11 +650,13 @@ const icon=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 
 function recipeCard(x){
   const i=retete.indexOf(x),u=isUnlocked,num='bg-transparent outline-none border-none';
+  const has=!!(x.preparare&&x.preparare.trim());
+  const prepBtn=`<button onclick="openPreparare(${x.id})" class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full border active:scale-90 transition-all ${has?'bg-purple-500/20 border-purple-500/40':'bg-white/5 border-white/10 opacity-50'}" style="font-size:15px">📖</button>`;
   const rows=x.ingrediente.map((g,j)=>{
     const p=prodById(g.idProd),s=smartUnit(g.qty,p?p.unit:''),n=p?p.nume:'Alege Produs...';
     return`<div class="flex items-center gap-2 bg-white/5 p-2 pr-3 rounded-2xl border border-white/5">${u?`<button onclick="openProductPicker(${i},${j})" class="flex-grow text-left text-xs font-semibold text-gray-200 truncate pl-2">${n}</button>`:mq(n,'text-left text-xs font-semibold text-gray-200',' flex-grow pl-2')}<div class="ing-qty-wrap ${u?'':'opacity-60'}"><input id="inline-input-${i}-${j}" type="number" inputmode="decimal" min="0" step="any" value="${s.val}" ${u?'onfocus="this.select()"':'readonly tabindex="-1"'} ${ENTER} onblur="confirmInlineInput(${i},'ingQty',${j},this)" class="w-12 text-center text-[10px] font-black text-purple-300 ${num}" style="-moz-appearance:textfield;-webkit-appearance:none;${u?'':'pointer-events:none;user-select:none;'}"><span class="text-[10px] font-black text-purple-400/70">${s.unit}</span></div>${u?`<button onclick="confirmDeleteIngredient(${i},${j})" class="w-6 h-6 flex items-center justify-center bg-red-500/20 text-red-500 rounded-full"><span class="text-[10px]">✕</span></button>`:''}</div>`}).join('');
   const lab='text-[7px] font-black text-gray-500 uppercase tracking-widest';
-  return`<div id="recipe-${x.id}" onclick="handleCardClick(event,${i})" class="glass-card p-5 relative transition-all duration-300 ${x.selectat?'':'inactive'}"><div class="flex items-center gap-4 mb-1"><input type="checkbox" ${x.selectat?'checked':''} onchange="toggleSelectReteta(${i},this.checked)" class="w-6 h-6 accent-purple-500">${u?`<input class="font-extrabold text-xl flex-grow text-white ${num}" value="${x.nume}" onchange="updateRetetaField(${i},'nume',this.value)">`:mq(x.nume,'font-extrabold text-xl text-white',' flex-grow')}</div>
+  return`<div id="recipe-${x.id}" onclick="handleCardClick(event,${i})" class="glass-card p-5 relative transition-all duration-300 ${x.selectat?'':'inactive'}"><div class="flex items-center gap-4 mb-1"><input type="checkbox" ${x.selectat?'checked':''} onchange="toggleSelectReteta(${i},this.checked)" class="w-6 h-6 accent-purple-500">${u?`<input class="font-extrabold text-xl flex-grow text-white ${num}" value="${x.nume}" onchange="updateRetetaField(${i},'nume',this.value)">`:mq(x.nume,'font-extrabold text-xl text-white',' flex-grow')}${prepBtn}</div>
 <div class="recipe-content-wrapper"><div class="flex items-center gap-2 mb-4 ml-10"><span class="text-purple-500 font-bold text-[10px]">#</span><input class="text-[10px] font-bold text-gray-500 ${num} w-full uppercase tracking-widest ${u?'':'pointer-events-none'}" placeholder="taguri..." value="${x.tags||''}" ${u?'':'readonly'} onchange="updateRetetaField(${i},'tags',this.value)"></div><div class="space-y-2 mb-4">${rows}${u?`<button onclick="addIngredient(${i})" class="text-[9px] font-black text-purple-400 uppercase tracking-widest pt-1">+ Ingredient</button>`:''}</div></div>
 <div class="card-divider"></div><div class="recipe-stats-footer grid grid-cols-3 gap-2 pt-3 items-center text-center"><div class="flex flex-col items-center"><p class="${lab} leading-none mb-1">Ore × masă</p><div class="ore-wrap flex items-center justify-center gap-1"><input id="inline-input-${i}-ore" type="number" inputmode="numeric" min="1" step="1" value="${Math.round(x.ore/nrPersoane())}" ${u?'':'readonly'} onfocus="this.select()" ${ENTER} onblur="confirmInlineInput(${i},'ore',null,this)" class="w-8 text-center text-xl font-black text-white leading-none ${num} ${u?'':'ore-locked'}" ${NOSPIN}><span class="text-[10px] font-black text-gray-500" style="margin-left:-6px">h</span></div></div>
 <div class="bg-purple-500/10 py-1.5 rounded-xl border border-purple-500/20"><p class="text-[7px] font-black text-emerald-400 uppercase tracking-widest">Preț Total</p><p class="text-lg font-black text-white leading-none">${x.costEURCalculat.toFixed(2)}</p><p class="text-[9px] font-black text-purple-400 leading-none">EUR</p></div>
@@ -731,6 +734,59 @@ async function confirmInlineInput(i,field,j,el){
 }
 
 function toggleCollapseAll(){isCollapsed=!isCollapsed;document.body.classList.toggle('collapsed-active',isCollapsed)}
+
+/* ===== PREPARARE ===== */
+let prepId=null;
+const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const prepSteps=t=>String(t||'').split(/\\n|\n/).map(s=>s.trim()).filter(Boolean);
+function openPreparare(id){
+  const r=retete.find(x=>x.id===id);if(!r)return;
+  prepId=id;$('prep-title').textContent=r.nume;
+  showPrepView();modalOn('preparare-modal');
+  lockPageScroll(true);
+}
+function showPrepView(){
+  const r=retete.find(x=>x.id===prepId);if(!r)return;
+  const s=prepSteps(r.preparare);
+  $('prep-view').innerHTML=s.length
+    ?`<div class="space-y-2">${s.map((t,k)=>`<div class="flex gap-3 items-start bg-white/5 border border-white/5 rounded-2xl p-3"><span class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-purple-500/20 border border-purple-500/30 text-[10px] font-black text-purple-300">${k+1}</span><p class="text-sm font-semibold text-gray-200 leading-snug">${escH(t)}</p></div>`).join('')}</div>`
+    :emptyRec('Nicio preparare adăugată'+(isUnlocked?'':' — deblochează pentru a adăuga'));
+  $('prep-view').style.display='block';$('prep-edit').style.display='none';
+  $('prep-actions-view').style.display='block';$('prep-actions-edit').style.display='none';
+}
+function editPreparare(){
+  if(!isUnlocked)return;
+  const r=retete.find(x=>x.id===prepId);if(!r)return;
+  $('prep-edit').value=prepSteps(r.preparare).join('\n');
+  $('prep-view').style.display='none';$('prep-edit').style.display='block';
+  $('prep-actions-view').style.display='none';$('prep-actions-edit').style.display='flex';
+  $('prep-edit').focus();
+}
+async function savePreparare(){
+  const r=retete.find(x=>x.id===prepId);if(!r)return;
+  r.preparare=prepSteps($('prep-edit').value).join('\n');
+  showPrepView();render();
+  await db_upsertReteta(r);
+}
+let prepScrollInit=false;
+function lockPageScroll(on){
+  document.documentElement.style.overflow=on?'hidden':'';
+  document.body.style.overflow=on?'hidden':'';
+  if(!on)return;
+  const m=$('preparare-modal'),panel=m.querySelector('.modal-panel');
+  panel.style.overscrollBehavior='contain';
+  panel.style.webkitOverflowScrolling='touch';
+  if(prepScrollInit)return;
+  prepScrollInit=true;
+  // swipe pe fundal (în afara panoului) nu mai derulează pagina
+  m.addEventListener('touchmove',e=>{if(!e.target.closest('.modal-panel'))e.preventDefault()},{passive:false});
+  // dacă panoul nu are ce derula, blochez și swipe-ul din interior, ca să nu "scape" spre pagină
+  panel.addEventListener('touchmove',e=>{
+    if(e.target.closest('textarea'))return;
+    if(panel.scrollHeight<=panel.clientHeight+1)e.preventDefault();
+  },{passive:false});
+}
+function closePreparare(){modalOff('preparare-modal');lockPageScroll(false)}
 async function toggleSelectAll(){
   if(!retete.length)return;
   const v=!retete.every(r=>r.selectat);retete.forEach(r=>r.selectat=v);
